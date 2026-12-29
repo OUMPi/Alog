@@ -9,6 +9,8 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p>Alog 将你与 AI 的对话按议题梳理，并随着讨论的深入，持续更新每个议题的进展和结论。</p>
 <p>随着讨论的推进，<strong>ACCEPTED</strong> 里采纳的内容逐渐勾勒出整个项目的框架。<strong>DECLINED</strong> 里那些被否决的方案和当时的理由，记录了项目是如何一步步走到今天的。</p>
 <p align="center"><strong>代码有 diff，会话也应该有。</strong></p>
+<p><img src="assets/decision-replay-zh.gif" alt="同一个议题改了主意，看看 ACCEPTED 和 DECLINED 怎样更新。" width="100%"></p>
+<p><em>合成对话离线回放，使用预设分类和摘要。</em></p>
 <h2 id="为什么做-alog">为什么做 Alog？</h2>
 <p>我在设计一个 AI 智能体项目时，逐渐意识到了这个问题。</p>
 <p>在一个持续数天、包含数百轮交互的会话中，我与 AI 共同讨论架构设计、技术选型、业务逻辑和工程实现。我们不断提出方案、质疑、修改、推翻，再重新达成共识。不同的议题相互交织，已经确定的设计也可能因为后续讨论而发生变化。</p>
@@ -39,6 +41,9 @@ How about <strong>Alog for your AI chats</strong>?</p>
 </blockquote>
 <h3 id="会话级追踪">会话级追踪</h3>
 <p><strong>Codex Desktop</strong></p>
+<p>输入 <code>@alog</code>，在模型行按 <code>Tab</code> 选思考强度。在 Alog 行按 <code>Tab</code> 选 <code>show</code>、<code>sum</code> 或 <code>off</code>。</p>
+<p><img src="assets/alog-zh.gif" alt="输入 @alog，在模型行按 Tab 选思考强度。在 Alog 行按 Tab 选 show、sum 或 off。" width="100%"></p>
+<p><em>操作示意。模型、强度及排列顺序以你的 Codex 为准。</em></p>
 <table>
 <thead>
 <tr class="header">
@@ -111,6 +116,9 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p><strong>追踪默认关闭。</strong> 在 Codex 中，开启项目追踪需单独授权。在 dsh 中，设置项目偏好不会自动开启追踪。</p>
 <h3 id="项目级追踪">项目级追踪</h3>
 <p><strong>Codex Desktop</strong></p>
+<p>输入 <code>@alogproj</code>，选择模型和强度，单独发送以授权项目追踪。在 AlogProj 行按 <code>Tab</code>，先选 <code>sum</code> 整合，再选 <code>show</code> 查看。</p>
+<p><img src="assets/alogproj-zh.gif" alt="输入 @alogproj，选择模型和强度，单独发送以授权项目追踪。在 AlogProj 行按 Tab，先选 sum 整合，再选 show 查看。" width="100%"></p>
+<p><em>操作示意。项目追踪需单独授权，整合可能消耗 Codex 额度。</em></p>
 <table>
 <thead>
 <tr class="header">

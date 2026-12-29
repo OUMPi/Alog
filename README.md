@@ -9,6 +9,8 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p>Alog organizes your conversations with AI by topic, updating each topic as the discussion evolves.</p>
 <p>Over time, the decisions in <strong>ACCEPTED</strong> form a living blueprint of your project. <strong>DECLINED</strong> tells the story of how you got there.</p>
 <p align="center"><strong>Code has diffs. Conversations should too.</strong></p>
+<p><img src="assets/decision-replay.gif" alt="Watch what happens when the photo browser switches from a grid to a list." width="100%"></p>
+<p><em>Offline replay with a sample conversation, preset classifications and summaries.</em></p>
 <h2 id="why-log-alog">Why Alog?</h2>
 <p>I first ran into this problem while designing an AI agent.</p>
 <p>In a single conversation spanning several days and hundreds of exchanges, I worked with AI on architecture, technology choices, business logic, and implementation details. We proposed ideas, questioned them, revised them, and sometimes started over. Topics overlapped. A decision we thought we’d settled could change dozens of messages later.</p>
@@ -38,6 +40,9 @@ How about <strong>Alog for your AI chats</strong>?</p>
 </blockquote>
 <h3 id="tracking-by-conversation">Tracking by conversation</h3>
 <p><strong>Codex Desktop</strong></p>
+<p>Type <code>@alog</code>. Press <code>Tab</code> on a model to choose a reasoning level, or on Alog to choose <code>show</code>, <code>sum</code> or <code>off</code>.</p>
+<p><img src="assets/alog-en.gif" alt="Type @alog. Press Tab on a model to choose a reasoning level, or on Alog to choose show, sum or off." width="100%"></p>
+<p><em>Illustrated walkthrough. Available models, reasoning levels and menu order may vary.</em></p>
 <table>
 <thead>
 <tr class="header">
@@ -110,6 +115,9 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p><strong>Tracking is off by default.</strong> In Codex, project-wide tracking requires separate authorization. In dsh, setting project preferences leaves tracking off.</p>
 <h3 id="tracking-by-project">Tracking by project</h3>
 <p><strong>Codex Desktop</strong></p>
+<p>Type <code>@alogproj</code> and send a reasoning level on its own to authorize project tracking. Press <code>Tab</code> on AlogProj to select <code>sum</code>, then repeat for <code>show</code>.</p>
+<p><img src="assets/alogproj-en.gif" alt="Type @alogproj and send a reasoning level on its own to authorize project tracking. Press Tab on AlogProj to select sum, then repeat for show." width="100%"></p>
+<p><em>Illustrated walkthrough. Project tracking needs separate consent. Summaries may use Codex credits.</em></p>
 <table>
 <thead>
 <tr class="header">
