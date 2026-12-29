@@ -13,7 +13,7 @@ python3 -B dsh/build.py
 
 | Desktop | Output for this preview | Installation |
 | --- | --- | --- |
-| Codex | `codex/dist/Alog-1.1.31.zip` | [Codex](Codex.md) |
+| Codex | `codex/dist/Alog-1.1.32.zip` | [Codex](Codex.md) |
 | dsh | `dsh/dsh-alog-1.1.28.tgz` | [dsh](dsh.md) |
 
 Keep previous builds elsewhere before rebuilding the same version. Codex refuses to overwrite an archive. dsh accepts an existing archive only when its bytes match.

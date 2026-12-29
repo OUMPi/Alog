@@ -1,6 +1,6 @@
-# Alog 1.1.31
+# Alog 1.1.32
 
-[Download · 下载 Alog-1.1.31.zip](https://github.com/OUMPi/Alog/releases/download/v1.1.31-preview.1/Alog-1.1.31.zip)
+[Download · 下载 Alog-1.1.32.zip](https://github.com/OUMPi/Alog/releases/download/v1.1.32-preview.1/Alog-1.1.32.zip)
 
 Download and extract the ZIP. In the extracted Alog folder, run the commands below with Python 3.11+ and the Codex CLI. Enable the hooks in Codex Desktop before starting a new chat. Model usage may incur charges.
 
@@ -26,7 +26,7 @@ Download and extract the ZIP. In the extracted Alog folder, run the commands bel
 ## 首次安装
 
 1. 在 Mac 终端执行 `python3 --version` 和 `codex plugin --help`。确认版本符合要求，并能看到 `marketplace`、`add` 和 `list`。已安装过 Alog 的用户请先看下方升级说明。
-2. 使用插件包 `Alog-1.1.31.zip`。解压到本机，例如 `~/Applications/Alog`。文件夹内应有 `.agents`、`plugins` 和 `SHA256SUMS`。源码包用于开发，不能直接当作本地市场。
+2. 使用插件包 `Alog-1.1.32.zip`。解压到本机，例如 `~/Applications/Alog`。文件夹内应有 `.agents`、`plugins` 和 `SHA256SUMS`。源码包用于开发，不能直接当作本地市场。
 3. 用当前登录的普通账号在该目录执行以下命令。任一步失败即停止，核对来源和版本。
 
 ```sh
@@ -36,7 +36,7 @@ python3 -IB plugins/alog/service.py plugin &&
 codex plugin list --marketplace alog-local --json
 ```
 
-4. 安装程序在 `~/.open-loop-tracker/marketplaces/alog-local` 生成本机市场。确认 Alog、AlogProj 和每个可用模型的会话、项目两条入口均已启用，版本为 `1.1.31`。在 Codex Desktop 的 **设置 → Hooks** 核对 Alog 的五项命令均指向此版本的 `capture.py`，确认来源可信后由本人选择信任。更新后如需重新审查，请再次核对。插件使用本地 MCP 和 Hook，无需另装 Skill。
+4. 安装程序在 `~/.open-loop-tracker/marketplaces/alog-local` 生成本机市场。确认 Alog、AlogProj 和每个可用模型的会话、项目两条入口均已启用，版本为 `1.1.32`。在 Codex Desktop 的 **设置 → Hooks** 核对 Alog 的五项命令均指向此版本的 `capture.py`，确认来源可信后由本人选择信任。更新后如需重新审查，请再次核对。插件使用本地 MCP 和 Hook，无需另装 Skill。
 
 ## 第一次记录
 
