@@ -5,7 +5,9 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p align="center" lang="en"><em>Log what you accept and decline.</em></p>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#认识-alog">查看用法</a></p>
 <p>模型会遗忘，人也会遗忘。甚至随着模型能力越来越强，代码生成和修改的速度越来越快，人类理解、追踪和掌握项目的能力可能成为新的瓶颈。</p>
-<p>Alog 解决的是 Vibe Coding 过程中，人类逐渐失去<strong>对项目全局的掌控</strong>这个问题。Alog 将你与 AI 的对话（也包括 A2A 消息）在后台整理成一份按议题组织的决策摘要，让你看到做过哪些取舍，以及后来发生了什么变化。</p>
+<p>Alog 解决的是 Vibe Coding 过程中，人类逐渐失去<strong>对项目全局的掌控</strong>这个问题。</p>
+<p>Alog 将你与 AI 的对话按议题梳理，并随着讨论的深入，持续更新每个议题的进展和结论。</p>
+<p>随着讨论的推进，<strong>ACCEPTED</strong> 里采纳的内容逐渐勾勒出整个项目的框架。<strong>DECLINED</strong> 里那些被否决的方案和当时的理由，记录了项目是如何一步步走到今天的。</p>
 <p align="center"><strong>代码有 diff，会话也应该有。</strong></p>
 <h2 id="为什么做-alog">为什么做 Alog？</h2>
 <p>我在设计一个 AI 智能体项目时，逐渐意识到了这个问题。</p>
@@ -22,6 +24,7 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p>Alog 是一个运行在 AI 编程环境中的异步代理。<a href="Codex.md">安装 Alog</a> 后，在 Codex 会话中输入 <code>@alog</code>，从抽屉里选中一个模型，按下 Tab，就能看到这个模型支持的思考强度。选择合适的强度，单独发送这一选项，即可授权并开启当前会话的追踪。</p>
 <p>如果你使用的是 <a href="dsh.md">dsh Desktop</a>，同样可以输入 <code>@alog</code>，选择模型和思考强度，也可以让 Alog 跟随当前会话的模型。发送 <code>/alog check</code> 检查当前会话，确认后发送 <code>/alog track start --consent</code>，即可开启追踪。</p>
 <p>接下来，你可以像往常一样与 AI 交流，无需额外标记、手动整理或中断讨论。</p>
+<p><em>目前，Agent 之间的消息（A2A）仅用于离线演示。</em></p>
 <p>Alog 在后台按议题跟踪<strong>采纳、否决与变更</strong>。它会结合上下文，识别你明确表达的决定和回复中隐含的变化。</p>
 <p>同一个问题可能隔了几十轮才再次出现，也可能在讨论其他议题时有了新答案。Alog 会综合这些上下文，持续更新对整个项目的理解，合并重复内容、修订过时结论，减少前后矛盾。</p>
 <h3 id="两份摘要两个问题">两份摘要，两个问题</h3>

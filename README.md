@@ -5,7 +5,9 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p align="center" lang="en"><em>Log what you accept and decline.</em></p>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#introducing-alog">How it works</a></p>
 <p>Models forget. So do we. As models get better and faster at writing and revising code, our ability to understand a project, track its changes, and keep it all in view may become the next bottleneck.</p>
-<p>When you’re vibe coding, it’s easy to <strong>lose sight of the big picture</strong>. Alog turns your conversations with AI (A2A messages as well) into a live summary of decisions, organized by topic. You can see what you decided and what’s changed since.</p>
+<p>When you’re vibe coding, it’s easy to <strong>lose sight of the big picture</strong>.</p>
+<p>Alog organizes your conversations with AI by topic, updating each topic as the discussion evolves.</p>
+<p>Over time, the decisions in <strong>ACCEPTED</strong> form a living blueprint of your project. <strong>DECLINED</strong> tells the story of how you got there.</p>
 <p align="center"><strong>Code has diffs. Conversations should too.</strong></p>
 <h2 id="why-log-alog">Why Alog?</h2>
 <p>I first ran into this problem while designing an AI agent.</p>
@@ -21,6 +23,7 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p>Alog is an asynchronous agent that runs alongside your AI coding assistant. After <a href="Codex.md">installing Alog</a>, type <code>@alog</code> in your Codex conversation. Choose a model from the menu and press Tab to see the reasoning levels it supports. Send your choice on its own to authorize tracking for this conversation.</p>
 <p>In <a href="dsh.md">dsh Desktop</a>, type <code>@alog</code> to choose a model and reasoning level, or let Alog follow your chat model. Run <code>/alog check</code> to check the conversation, then send <code>/alog track start --consent</code> to start tracking.</p>
 <p>Keep talking to your AI as usual. There’s no need to tag messages, take notes, or pause the discussion.</p>
+<p><em>Agent-to-agent (A2A) messages are currently supported only in offline examples.</em></p>
 <p>For each topic, Alog tracks <strong>what you’ve accepted, what you’ve ruled out, and what’s changed</strong>. It uses the surrounding conversation to pick up both explicit decisions and changes implied by your replies.</p>
 <p>You might return to a question dozens of messages later or answer it while discussing another topic. Alog brings those exchanges together to keep its understanding of the project up to date. It merges duplicate information, revises outdated conclusions, and reduces contradictions.</p>
 <h3 id="two-summaries-two-questions">Two summaries, two questions</h3>
