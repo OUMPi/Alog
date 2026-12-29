@@ -1,0 +1,163 @@
+<h1 align="center"><img src="assets/alog.svg" width="40" height="40" alt="" valign="middle"> <span>Alog</span></h1>
+<p align="center" lang="en">You have a <strong>Vlog</strong> for your videos,<br>
+a <strong>Plog</strong> for your photos.<br>
+How about <strong>Alog for your AI chats</strong>?</p>
+<p align="center" lang="en"><em>Log what you accept and decline.</em></p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#introducing-alog">How it works</a></p>
+<p>Models forget. So do we. As models get better and faster at writing and revising code, our ability to understand a project, track its changes, and keep it all in view may become the next bottleneck.</p>
+<p>When you’re vibe coding, it’s easy to <strong>lose sight of the big picture</strong>. Alog turns your conversations with AI (A2A messages as well) into a live summary of decisions, organized by topic. You can see what you decided and what’s changed since.</p>
+<p align="center"><strong>Code has diffs. Conversations should too.</strong></p>
+<h2 id="why-log-alog">Why Alog?</h2>
+<p>I first ran into this problem while designing an AI agent.</p>
+<p>In a single conversation spanning several days and hundreds of exchanges, I worked with AI on architecture, technology choices, business logic, and implementation details. We proposed ideas, questioned them, revised them, and sometimes started over. Topics overlapped. A decision we thought we’d settled could change dozens of messages later.</p>
+<p>At first, whenever we settled on a design, I’d type “Accepted” and ask the AI to add it to the design document.</p>
+<p>As the project grew, I kept interrupting the discussion to check the document. Did it capture exactly what I’d agreed to? Did the change conflict with an earlier decision? Had we updated every section it affected?</p>
+<p><strong>Some decisions never came with an explicit “yes” or “no.”</strong></p>
+<p>A small clarification, a new constraint, or even a discussion about a different topic could change an earlier decision. Those changes were scattered across a growing conversation. It was easy to get caught up in the details, and repeated context compaction could blur the original intent.</p>
+<p>I knew the details of whatever we were discussing, yet I found it harder and harder to describe the project as a whole.</p>
+<p>That got me thinking.</p>
+<p><strong>If code can have diffs, why can’t conversations?</strong></p>
+<h2 id="introducing-alog">Introducing Alog</h2>
+<p>Alog is an asynchronous agent that runs alongside your AI coding assistant. After <a href="Codex.md">installing Alog</a>, type <code>@alog</code> in your Codex conversation. Choose a model from the menu and press Tab to see the reasoning levels it supports. Send your choice on its own to authorize tracking for this conversation.</p>
+<p>In <a href="dsh.md">dsh Desktop</a>, type <code>@alog</code> to choose a model and reasoning level, or let Alog follow your chat model. Run <code>/alog check</code> to check the conversation, then send <code>/alog track start --consent</code> to start tracking.</p>
+<p>Keep talking to your AI as usual. There’s no need to tag messages, take notes, or pause the discussion.</p>
+<p>For each topic, Alog tracks <strong>what you’ve accepted, what you’ve ruled out, and what’s changed</strong>. It uses the surrounding conversation to pick up both explicit decisions and changes implied by your replies.</p>
+<p>You might return to a question dozens of messages later or answer it while discussing another topic. Alog brings those exchanges together to keep its understanding of the project up to date. It merges duplicate information, revises outdated conclusions, and reduces contradictions.</p>
+<h3 id="two-summaries-two-questions">Two summaries, two questions</h3>
+<p>Take Alog’s own design as an example.</p>
+<p>🟢 <strong>ACCEPTED</strong> — What does the project look like today, and why did we design it this way?</p>
+<blockquote>
+<p>Alog updates a summary for each topic in the background. That way, developers can keep track of the whole project as the discussion shifts between topics, without stopping to organize their notes.</p>
+</blockquote>
+<p>🔴 <strong>DECLINED</strong> — Which approaches did we rule out, and what did we learn?</p>
+<blockquote>
+<p>I tried asking the AI to update the design document every time I said “Accepted.” Checking each entry interrupted the discussion, and I could still miss changes implied by a later exchange on another topic. I learned that a design can change without anyone explicitly saying yes or no.</p>
+</blockquote>
+<h3 id="tracking-by-conversation">Tracking by conversation</h3>
+<p><strong>Codex Desktop</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@alog</code></td>
+<td>Choose a model and reasoning level. Send the level on its own to start tracking this conversation.</td>
+</tr>
+<tr class="even">
+<td><code>@alog show</code></td>
+<td>Open the sidebar to view the decisions and Alog usage for this conversation.</td>
+</tr>
+<tr class="odd">
+<td><code>@alog sum</code></td>
+<td>Refresh the summary for this conversation locally.</td>
+</tr>
+<tr class="even">
+<td><code>@alog off</code></td>
+<td>Pause tracking and keep the existing log.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>dsh Desktop</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@alog</code></td>
+<td>Choose a model and reasoning level, or follow the model you’re chatting with.</td>
+</tr>
+<tr class="even">
+<td><code>/alog check</code></td>
+<td>Check whether you can import this conversation and see which turns are available.</td>
+</tr>
+<tr class="odd">
+<td><code>/alog import --consent</code></td>
+<td>Import the saved conversation once without starting ongoing tracking.</td>
+</tr>
+<tr class="even">
+<td><code>/alog track start --consent</code></td>
+<td>Start tracking. Alog processes the saved history when the next turn finishes.</td>
+</tr>
+<tr class="odd">
+<td><code>/alog show</code></td>
+<td>View progress, the summary and the location of the document.</td>
+</tr>
+<tr class="even">
+<td><code>/alog track status</code></td>
+<td>Check the tracking status of this conversation.</td>
+</tr>
+<tr class="odd">
+<td><code>/alog track stop</code></td>
+<td>Stop tracking and keep the existing log.</td>
+</tr>
+<tr class="even">
+<td><code>/alog track resume --consent</code></td>
+<td>After an interruption, check the conversation again, then use this command to resume tracking.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tracking is off by default.</strong> In Codex, project-wide tracking requires separate authorization. In dsh, setting project preferences leaves tracking off.</p>
+<h3 id="tracking-by-project">Tracking by project</h3>
+<p><strong>Codex Desktop</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@alogproj</code></td>
+<td>Choose a model and reasoning level. Send the level on its own to start tracking main conversations in this directory. Conversations you paused individually stay paused.</td>
+</tr>
+<tr class="even">
+<td><code>@alogproj sum</code></td>
+<td>Bring together the decisions from authorized conversations and update the project summary.</td>
+</tr>
+<tr class="odd">
+<td><code>@alogproj show</code></td>
+<td>Open the sidebar to review the project summary and Alog usage. Select a citation to see the original exchange.</td>
+</tr>
+<tr class="even">
+<td><code>@alogproj off</code></td>
+<td>Pause tracking for conversations in the project and stop adding new ones automatically.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>dsh Desktop</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@alogproj</code></td>
+<td>Set the default model and reasoning level for Alog in this directory.</td>
+</tr>
+<tr class="even">
+<td><code>/alog handoff include --consent</code></td>
+<td>Include this conversation’s imported history in the project handoff. Run the command again after importing new turns.</td>
+</tr>
+<tr class="odd">
+<td><code>/alog handoff show</code></td>
+<td>Review what you’ve accepted, declined or left open across conversations. Follow the prompts to see the original exchanges.</td>
+</tr>
+<tr class="even">
+<td><code>/alog handoff exclude</code></td>
+<td>Remove this conversation from the handoff without changing its tracking settings.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dive into the details with AI. Alog keeps the big picture in view.</strong></p>
