@@ -173,4 +173,4 @@ How about <strong>Alog for your AI chats</strong>?</p>
 </table>
 <p><strong>Dive into the details with AI. Alog keeps the big picture in view.</strong></p>
 
-[Codex source](codex/) · [dsh source](dsh/) · [Build and contribute](CONTRIBUTING.md) · [Custom MIT-NC license](LICENSE.md)
+[Codex source](codex/) · [dsh source](dsh/) · [Build and contribute](CONTRIBUTING.md) · [Alog License](LICENSE.md)

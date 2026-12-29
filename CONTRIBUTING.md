@@ -32,7 +32,7 @@ For example, when changing the model picker, use a fictional catalog with one mo
 2. Fork the repository, create a branch, and make one focused change. If adding a runtime file, update the package file list. Build the affected plugin and check the archive contents.
 3. Open a pull request against `main`. Include your example, results, and any untested behavior. For interface changes, include before and after screenshots at the same size. Leave generated archives out of the pull request.
 
-The [custom MIT-NC license](LICENSE.md) permits non-commercial modification and distribution with the full notice and restrictions preserved. Commercial use requires separate written permission. The restrictions on Anthropic and Claude also apply to contributions and data processing.
+The [Alog License](LICENSE.md) permits non-commercial modification and distribution with the full notice and restrictions preserved. Commercial use requires separate written permission. The restrictions on Anthropic and Claude also apply to contributions and data processing.
 
 ## 简体中文
 
@@ -44,4 +44,4 @@ The [custom MIT-NC license](LICENSE.md) permits non-commercial modification and 
 2. Fork 仓库并创建分支，每次聚焦一项改动。构建对应插件并核对包内容。例如，调整菜单时，用一个支持两档思考强度的虚构模型检查会话和项目入口，再用空目录复测。
 3. 向 `main` 提交 Pull Request，附上示例、验证结果和未验证项。界面调整请附同尺寸的前后截图。提交时请排除构建产物。
 
-[定制 MIT-NC 许可](LICENSE.md)允许非商业修改和分发，须保留完整版权声明、许可和限制。商业使用需另获书面授权。贡献及数据处理也须遵守对 Anthropic 和 Claude 的限制。
+[Alog 定制许可](LICENSE.md)允许非商业修改和分发，须保留完整版权声明、许可和限制。商业使用需另获书面授权。贡献及数据处理也须遵守对 Anthropic 和 Claude 的限制。
