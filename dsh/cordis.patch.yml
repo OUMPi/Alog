@@ -1,0 +1,3 @@
+- insert:
+    - id: command-alog
+      name: dsh-alog

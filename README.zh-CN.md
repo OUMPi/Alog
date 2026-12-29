@@ -162,3 +162,5 @@ How about <strong>Alog for your AI chats</strong>?</p>
 </tbody>
 </table>
 <p><strong>你只管和 AI 深入细节，Alog 帮你掌握全局。</strong></p>
+
+[Codex 源码](codex/) · [dsh 源码](dsh/) · [构建与贡献](CONTRIBUTING.md) · [定制 MIT-NC 许可](LICENSE.md)

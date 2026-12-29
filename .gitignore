@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+/codex/dist/
+/dsh/*.tgz
+/node_modules/

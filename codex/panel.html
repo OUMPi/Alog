@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Alog · 会话复盘</title>
+<style nonce="__NONCE__">
+  :root{
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mistake-line: #efa1a1;
+
+    --ink-1: #1D1D1F;
+    --ink-2: #3C3C43;
+    --ink-3: #66666b;
+
+    --page: #FFFFFF;
+    --panel: #faf9f5;
+    --add-ink: #235537;
+    --add-fill: #e8f3e6;
+    --add-edge: #8bc59a;
+    --del-ink: #873b34;
+    --del-fill: #fbeae5;
+    --del-edge: #e4a299;
+    --panel-fade: rgba(251,251,252,0);
+    --chip: #F0F0F2;
+
+    --strike: rgba(110,110,115,.72);
+
+    --accent: #0071E3;
+
+    /* 15px 正文下的窄侧栏，行长约 19–20 字 */
+    --t-lead: 16px;
+    --t-title: 15px;
+    --t-body: 15px;
+    --t-sec: 17px;
+    --t-meta: 12px;
+
+
+    --pad-x: clamp(16px, 5.8vw, 32px);
+
+    --ease: cubic-bezier(.32,.72,0,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink-1: #F5F5F7;
+      --ink-2: #D2D2D7;
+      --ink-3: #9A9AA0;
+      --page: #000000;
+      --panel: #242321;
+      --add-ink: #b8e8bf;
+      --add-fill: #24392b;
+      --add-edge: #609971;
+      --del-ink: #ffc4bb;
+      --del-fill: #432c2a;
+      --del-edge: #be756c;
+      --panel-fade: rgba(27,27,29,0);
+      --chip: #2A2A2D;
+      --mistake-line: #e89d9d;
+      --strike: rgba(235,235,245,.4);
+    }
+  }
+
+  *, *::before, *::after{ box-sizing: border-box; }
+
+  html, body{ height: 100%; }
+  body{
+    margin: 0;
+    font-family: var(--font);
+    background: var(--page);
+    color: var(--ink-1);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+
+  .scroll{
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .alog:hover .scroll{ scrollbar-color: rgba(120,120,128,.3) transparent; }
+  .scroll::-webkit-scrollbar{ width: 10px; }
+  .scroll::-webkit-scrollbar-track{ background: transparent; }
+  .scroll::-webkit-scrollbar-thumb{
+    background: transparent;
+    border: 4px solid transparent;
+    background-clip: content-box;
+    border-radius: 9px;
+    transition: background-color .2s var(--ease);
+  }
+  .alog:hover .scroll::-webkit-scrollbar-thumb{
+    background-color: rgba(120,120,128,.28);
+  }
+  .alog:hover .scroll::-webkit-scrollbar-thumb:hover{
+    background-color: rgba(120,120,128,.48);
+  }
+
+  /* ───────────────── 空 / 加载 ───────────────── */
+  .empty, .skeleton{ display: none; }
+  .empty{ padding: 36px 0; }
+  .empty-title{
+    margin: 0 0 9px;
+    font-size: var(--t-lead);
+    font-weight: 600;
+    line-height: 1.45;
+
+    color: var(--ink-1);
+  }
+  .empty-body{
+    margin: 0;
+    font-size: var(--t-body);
+    line-height: 1.74;
+
+    color: var(--ink-3);
+  }
+  .sk-bar{
+    height: 9px;
+    border-radius: 4.5px;
+    background: rgba(120,120,128,.11);
+  }
+  .sk-list{ display: flex; flex-direction: column; gap: 13px; }
+  .sk-list .sk-bar:nth-child(1){ width: 38%; height: 13px; margin-bottom: 18px; }
+  .sk-list .sk-bar:nth-child(2){ width: 94%; height: 12px; }
+  .sk-list .sk-bar:nth-child(3){ width: 88%; height: 12px; margin-bottom: 12px; }
+  .sk-list .sk-bar:nth-child(4){ width: 52%; height: 10px; }
+  .sk-list .sk-bar:nth-child(5){ width: 92%; }
+  .sk-list .sk-bar:nth-child(6){ width: 73%; }
+
+  html[data-state="advisory"][data-empty="true"] .content,
+  html[data-state="empty"] .content,
+  html[data-state="loading"] .content{ display: none; }
+  html[data-state="advisory"][data-empty="true"] .empty,
+  html[data-state="empty"] .empty{ display: block; }
+  html[data-state="loading"] .skeleton{ display: block; }
+
+
+  [hidden]{display:none!important}
+  body{background:var(--panel)}
+  .alog{height:100%;display:flex;flex-direction:column;max-width:620px;margin:auto}
+  #error{padding:10px var(--pad-x);color:var(--ink-2);font-size:13px}
+  html[data-state="advisory"] #error{font-size:12px;color:var(--ink-3);padding-block:6px}
+  .wrap{padding:16px var(--pad-x) 48px;overflow-wrap:anywhere;line-break:strict;text-align:start}
+  .sec-head{display:flex;align-items:center;gap:12px;font-size:var(--t-sec);font-weight:600;line-height:24px;color:var(--ink-1);margin:0 0 14px}
+  .sec-head::after{content:"";flex:1;height:1px;background:currentColor;opacity:.12}
+  .lead{margin:0 0 9px;font-size:var(--t-lead)}
+  h3{margin:0;font-size:var(--t-title);line-height:1.45;font-weight:500;color:var(--ink-1);text-wrap:pretty;text-align:left}
+  #cons h3{text-decoration:line-through 1px var(--mistake-line)}
+  p{margin:0;color:var(--ink-2);font-weight:400;font-size:var(--t-body);line-height:1.55;text-align:justify;text-justify:inter-ideograph;text-align-last:left}
+  article p{margin-top:4px}
+  article:not(:has(p))+article:not(:has(p)){margin-top:10px}
+  @media(max-width:340px){:root{--t-body:14px;--t-lead:15px}}
+  @media(min-width:520px){:root{--t-lead:17px}}
+  section[aria-labelledby="sec-pro"]{
+    --tone:var(--add-ink);--wash:var(--add-fill);--edge:var(--add-edge);--sign:"+";
+  }
+  section[aria-labelledby="sec-con"]{
+    --tone:var(--del-ink);--wash:var(--del-fill);--edge:var(--del-edge);--sign:"−";
+  }
+  .sec-head{font-size:14px;letter-spacing:.055em;color:var(--tone);gap:8px;margin-bottom:12px}
+  .sec-head::before{content:var(--sign);font:600 17px/1 ui-monospace,monospace}
+  section :is(.lead,article){
+    background:var(--wash);border-left:2px solid var(--edge);border-radius:3px 7px 7px 3px;
+    padding:10px 10px 10px 9px;margin-inline:-10px;
+  }
+  section :is(h3,p:not(.empty-body)){color:var(--tone)}
+  article+article{margin-top:9px}
+  section+section{margin-top:25px}
+  .cite{display:inline-grid;place-content:center;vertical-align:middle;min-width:24px;min-height:24px;
+    padding:0 4px;margin-inline:2px;border:none;border-radius:6px;font:550 11px/1 system-ui;
+    color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,var(--wash));cursor:pointer}
+  .cite:hover,.cite:focus-visible{color:white;background:light-dark(var(--tone),#444);outline-offset:2px}
+  .cite:focus-visible{outline:2px solid var(--tone)}
+  #source{position:fixed;z-index:5;width:min(315px,calc(100vw - 16px));max-height:45vh;overflow:auto;
+    padding:14px;border-radius:14px;background:var(--page);color:var(--ink-1);border:1px solid #8883;
+    box-shadow:0 6px 28px #1113;overflow-wrap:anywhere}
+  #sourceTitle{font-size:11px;color:var(--ink-3);font-weight:500}
+  #quote{margin:7px 0 0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+  .placeholder{height:62px;background:var(--chip);border-radius:8px}
+  .pending,.reveal{position:relative;isolation:isolate}
+  .pending::after,.reveal::after{content:"";position:absolute;inset:-4px;pointer-events:none;border-radius:8px;
+    background:linear-gradient(105deg,transparent 30%,rgba(115,160,212,.22) 50%,transparent 70%) 100% 0/300% 100%;
+    animation:sweep 1.15s linear infinite}
+  .reveal::after{animation-iteration-count:1;animation-fill-mode:forwards}
+  @keyframes sweep{to{background-position:0 0}}
+  @media(prefers-reduced-motion:reduce){.pending::after{animation:none;background:rgba(115,160,212,.09)}.reveal::after{display:none}}
+</style></head><body>
+  <aside class="alog" aria-label="本会话摘要">
+    <div class="scroll" id="scroll">
+      <div class="wrap">
+
+        <div class="content">
+          <section aria-labelledby="sec-pro">
+            <h2 class="sec-head" id="sec-pro">ACCEPTED</h2>
+
+
+            <p class="lead" id="overview" hidden></p>
+            <div id="pros"></div>
+          </section>
+          <section aria-labelledby="sec-con">
+            <h2 class="sec-head" id="sec-con">DECLINED</h2>
+            <div id="cons"></div>
+          </section>
+        </div>
+
+        <div class="empty">
+          <p class="empty-title">还没有记录</p>
+          <p class="empty-body">开始一次和 AI 的编码对话后，本会话摘要和错题会出现在这里。</p>
+        </div>
+
+        <div class="skeleton">
+          <div class="sk-list">
+            <div class="sk-bar"></div>
+            <div class="sk-bar"></div>
+            <div class="sk-bar"></div>
+            <div class="sk-bar"></div>
+            <div class="sk-bar"></div>
+            <div class="sk-bar"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <p id="error" role="status" hidden></p>
+  </aside>
+  <div id="source" role="region" aria-labelledby="sourceTitle" tabindex="0" hidden><strong id="sourceTitle"></strong><blockquote id="quote"></blockquote></div>
+<script nonce="__NONCE__">
+'use strict';
+let pairCode=new URLSearchParams(location.hash.slice(1)).get('pair');
+if(location.hash) history.replaceState(null,'','/');
+const el = id => document.getElementById(id);
+function state(mode, message=''){
+  if(document.documentElement.dataset.state===mode && el('error').textContent===message) return;
+  document.documentElement.dataset.state=mode;
+  el('error').hidden=!message;
+  el('error').textContent=message;
+}
+let revision='', loading=false, loaded=false, generation=0;
+const popup=el('source');
+let active=null, pinned=false, timer;
+const references=new WeakMap();
+function hideSource(){
+  clearTimeout(timer);
+  popup.hidden=true;
+  el('quote').textContent='';
+  el('sourceTitle').textContent='';
+  active=null;
+  pinned=false;
+}
+function sourceInfo(ref){
+  const time=new Date(ref.time);
+  const meta=[ref.role,Number.isFinite(time.valueOf())?time.toLocaleString('zh-CN',{hour12:false}):'',
+              ref.turn?'第 '+ref.turn+' 轮':'',ref.project_source?ref.session:ref.session?.slice(-6)].filter(Boolean);
+  return meta.join(' · ');
+}
+function positionSource(){
+  if(!active) return;
+  if(!active.isConnected) return hideSource();
+  const rect=active.getBoundingClientRect();
+  const viewport=el('scroll').getBoundingClientRect();
+  if(rect.bottom<=viewport.top || rect.top>=viewport.bottom) return hideSource();
+  const ref=references.get(active);
+  el('sourceTitle').textContent='['+active.textContent+'] '+sourceInfo(ref);
+  if(el('quote').textContent!==ref.quote) el('quote').textContent=ref.quote;
+  popup.hidden=false;
+  const bounds=popup.getBoundingClientRect();
+  popup.style.left=Math.max(8,Math.min(innerWidth-bounds.width-8,rect.left-18))+'px';
+  popup.style.top=Math.max(8,rect.bottom+8+bounds.height>innerHeight?
+    rect.top-8-bounds.height:rect.bottom+8)+'px';
+}
+function showSource(button){
+  if(!button.isConnected || !references.has(button)) return;
+  clearTimeout(timer);
+  if(pinned && active!==button) return;
+  const changed=active!==button;
+  active=button;
+  positionSource();
+  if(changed) popup.scrollTop=0;
+}
+function deferHide(){
+  clearTimeout(timer);
+  if(!pinned) timer=setTimeout(hideSource,160);
+}
+popup.onpointerenter=()=>clearTimeout(timer);
+popup.onpointerleave=deferHide;
+popup.onfocus=()=>{clearTimeout(timer);pinned=true};
+popup.onblur=event=>{if(event.relatedTarget!==active) hideSource()};
+document.addEventListener('pointerdown',event=>{
+  if(!popup.contains(event.target) && event.target!==active) hideSource();
+});
+document.addEventListener('keydown',event=>{
+  if(!active || event.defaultPrevented) return;
+  if(event.key==='Escape'){
+    if(event.target===popup) active.focus({preventScroll:true});
+    return hideSource();
+  }
+  // Read a clipped quotation without moving focus off its citation.
+  if(event.target!==active || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const end=popup.scrollHeight-popup.clientHeight;
+  if(end<=0) return;
+  const line=parseFloat(getComputedStyle(el('quote')).lineHeight);
+  const page=Math.max(line,popup.clientHeight-line);
+  const top=popup.scrollTop;
+  const target={Home:0,End:end,ArrowDown:top+line,ArrowUp:top-line,
+                PageDown:top+page,PageUp:top-page}[event.key];
+  if(typeof target==='number'){
+    event.preventDefault();
+    popup.scrollTop=target;
+  }
+});
+// Tab can scroll the button into view after focus. Keep the source attached.
+el('scroll').addEventListener('scroll',positionSource);
+window.addEventListener('resize',positionSource);
+
+function cite(ref){
+  const button=document.createElement('button');
+  button.className='cite';
+  button.type='button';
+  references.set(button,ref);
+  // Descriptions must be correct before focus, including in the accessibility tree.
+  button.setAttribute('aria-description',sourceInfo(ref)+' · '+ref.quote);
+  const show=()=>showSource(button);
+  button.onpointerenter=e=>{if(e.pointerType==='mouse') show()};
+  button.onpointerleave=deferHide;
+  button.onfocus=()=>{if(button!==active) hideSource();show()};
+  button.onblur=event=>{if(active===button && event.relatedTarget!==popup) hideSource()};
+  button.onclick=()=>{
+    if(active===button && pinned) return hideSource();
+    pinned=false;show();pinned=true;
+  };
+  return button;
+}
+function writeParts(target,parts){
+  target.replaceChildren();
+  for(const part of parts){
+    target.append(document.createTextNode(part.text));
+    for(const ref of part.refs||[]) target.append(cite(ref));
+  }
+}
+const blocks=new Map();
+// Distinguish repeated display titles without renumbering unrelated blocks.
+function blockIds(side,outline){
+  const names=new Map();
+  return outline[side].map(([title])=>{
+    const n=names.get(title)||0;
+    names.set(title,n+1);
+    return JSON.stringify([side,title,n]);
+  });
+}
+function sweep(row){
+  row.classList.remove('reveal');
+  row.classList.add('pending');
+  row.setAttribute('aria-busy','true');
+}
+function begin(outline){
+  if(outline.overview!==el('overview').dataset.rev && !el('overview').hidden) sweep(el('overview'));
+  for(const side of ['pros','cons']){
+    const ids=blockIds(side,outline);
+    for(const [i,id] of ids.entries()){
+      const rev=outline[side][i][1];
+      let row=blocks.get(id);
+      if(!row){
+        row=document.createElement('article');
+        row.className='placeholder';
+        el(side).append(row);
+        blocks.set(id,row);
+      }
+      if(row.dataset.rev!==rev) sweep(row);
+    }
+  }
+}
+function finish(){
+  for(const row of document.querySelectorAll('.pending')){
+    row.classList.remove('pending');
+    row.removeAttribute('aria-busy');
+  }
+  for(const [id,row] of blocks){
+    if(!row.dataset.rev){row.remove();blocks.delete(id)}
+  }
+}
+function render(data,outline){
+  const intro=el('overview');
+  if(intro.dataset.rev!==outline.overview){
+    intro.hidden=!data.overview;
+    intro.textContent=data.overview||'';
+    intro.dataset.rev=outline.overview;
+    if(loaded) intro.classList.add('reveal');
+  }
+  const keep=new Set();
+  for(const side of ['pros','cons']){
+    const parent=el(side), ids=blockIds(side,outline);
+    parent.querySelector('.empty-body')?.remove();
+    data[side].forEach((entry,index)=>{
+      const id=ids[index], rev=outline[side][index][1];
+      keep.add(id);
+      let row=blocks.get(id);
+      if(!row || row.dataset.rev!==rev){
+        const fresh=document.createElement('article');
+        fresh.dataset.rev=rev;
+        const title=document.createElement('h3');
+        title.textContent=entry.title;
+        fresh.append(title);
+        const text=entry.text?document.createElement('p'):title;
+        writeParts(text,entry.text?(entry.parts||[entry]):[{text:entry.title,refs:entry.parts?.flatMap(p=>p.refs)}]);
+        if(text!==title) fresh.append(text);
+        if(loaded) fresh.classList.add('reveal');
+        row?.replaceWith(fresh);
+        blocks.set(id,fresh);
+        row=fresh;
+      }
+      if(parent.children[index]!==row){
+        const before=parent.children[index]||null;
+        if(row.isConnected && parent.moveBefore) parent.moveBefore(row,before);
+        else parent.insertBefore(row,before);
+      }
+    });
+    if(!data[side].length && !(side==='pros' && data.overview)){
+      const empty=document.createElement('p');
+      empty.className='empty-body';
+      empty.textContent=side==='pros'?'暂无已确认方案。':'暂无被否决的方案。';
+      parent.append(empty);
+    }
+  }
+  for(const [id,row] of blocks) if(!keep.has(id)){row.remove();blocks.delete(id)}
+  document.querySelectorAll('.cite').forEach((button,i)=>{
+    if(button.textContent!==String(i+1)) button.textContent=i+1;
+    button.setAttribute('aria-label','查看引用 '+(i+1));
+  });
+  positionSource();
+}
+document.addEventListener('animationend',e=>e.target.classList.remove('reveal'));
+let hasContent=false;
+const accessDenied=new Error('unauthorized');
+const previewStopped=new Error('stopped');
+const projectStale=new Error('project stale');
+const reopen='在当前会话发送 @Alog show 重新打开视图。';
+function clearView(){
+  loaded=hasContent=false;
+  revision='';
+  hideSource();
+  el('scroll').hidden=true;
+  for(const button of document.querySelectorAll('.cite')){
+    references.delete(button);
+    button.removeAttribute('aria-description');
+  }
+  blocks.clear();
+  for(const id of ['pros','cons','overview']) el(id).replaceChildren();
+  delete el('overview').dataset.rev;
+  delete document.documentElement.dataset.empty;
+}
+let token='',timerId,delay=2000;
+async function authorize(){
+  const pair=pairCode;
+  const proof=pair||localStorage.getItem('alog-client');
+  if(!proof) throw accessDenied;
+  const reply=await fetch(pair?'/auth/pair':'/auth/resume',{
+    method:'POST',cache:'no-store',signal:AbortSignal.timeout(4500),
+    headers:{'Content-Type':'application/json','X-Alog-Proof':proof},body:'{}'
+  });
+  if(reply.status===401) throw accessDenied;
+  if(!reply.ok) throw Error();
+  const grant=await reply.json();
+  pairCode=null;
+  token=grant.token;
+  if(grant.client) localStorage.setItem('alog-client',grant.client);
+}
+async function read(path,retry=true){
+  if(!token) await authorize();
+  const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(4500),
+    headers:{Authorization:'Bearer '+token}});
+  if(response.status===401){
+    token='';
+    if(retry) return read(path,false);
+    throw accessDenied;
+  }
+  if(!response.ok) throw Error();
+  const packet=await response.json();
+  if(['disabled','stopped'].includes(packet.health?.mode)) throw previewStopped;
+  if(packet.health?.mode==='project_stale') throw projectStale;
+  return packet;
+}
+async function refresh(){
+  clearTimeout(timerId);
+  if(loading || document.hidden) return;
+  loading=true;
+  const initial=generation;
+  let paused=false;
+  try{
+    let packet=await read(loaded?'/api/outline':'/api/digest');
+    if(initial!==generation || document.hidden) return;
+    delay=packet.tracks || packet.health.queued>0 || revision!==JSON.stringify(packet.outline)?2000:Math.min(delay*2,8000);
+    if(loaded && revision!==JSON.stringify(packet.outline)){
+      if(packet.health.mode==='project') clearView();
+      else begin(packet.outline);
+      packet=await read('/api/digest');
+      if(initial!==generation || document.hidden) return;
+    }
+    const {tracks,health,outline}=packet;
+    const stamp=typeof health.updated==='number'
+      ? health.updated*(health.updated<1e12?1000:1) : Date.parse(health.updated);
+    if(!(stamp>=Date.now()-15000)){
+      clearView();
+      return state('offline','采集状态未更新，内容已隐藏。正在自动重连。'+reopen);
+    }
+    if(tracks){
+      render(tracks,outline);
+      hasContent=!!(tracks.overview || tracks.pros.length || tracks.cons.length);
+      document.documentElement.dataset.empty=String(!hasContent);
+      revision=JSON.stringify(outline);
+      loaded=true;
+    }
+    if(health.mode==='history') state('paused','采集已暂停。');
+    else if(health.retrying) state('advisory','分析暂未完成，将自动重试。');
+    else if(health.failed || ['error','fallback'].includes(health.mode)) state('failed','采集异常，部分记录可能缺失。');
+    else if(health.review)
+      state('advisory','有模型输入等待你在本机 outbox 中确认。');
+    else if(health.notice==='unpaired')
+      state('advisory','刚才的回复未能配对。若有重要决定，请在对话中重述。');
+    else if(health.notice==='format')
+      state('advisory','刚才的消息无法识别。若有重要决定，请用文字重述。');
+    else state(hasContent?'recording':'empty');
+  }catch(error){
+    clearView();
+    if(error===projectStale){
+      delay=2000;
+      state('offline','项目来源已变化，摘要已隐藏。发送 @alogproj sum 更新。');
+    }else if(error===accessDenied || error===previewStopped){
+      paused=true;
+      token='';
+      pairCode=null;
+      state('locked',(error===previewStopped?'采集已停用。':'预览授权已失效。')+reopen);
+    }else{
+      delay=Math.min(delay*2,8000);
+      state('offline','本机预览连接中断，内容已隐藏。正在自动重连。'+reopen);
+    }
+  }finally{
+    finish();
+    el('scroll').hidden=!loaded;
+    loading=false;
+    if(!document.hidden && !paused) timerId=setTimeout(refresh,initial===generation?delay:0);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    generation++;
+    clearTimeout(timerId);
+    clearView();
+  }else{
+    delay=2000;
+    refresh();
+  }
+});
+window.addEventListener('storage',event=>{
+  if(event.key==='alog-client'){token='';refresh()}
+});
+// A fresh preview URL may navigate the existing tab by fragment alone.
+window.addEventListener('hashchange',()=>{
+  if(location.hash.startsWith('#pair=')) location.reload();
+});
+refresh();
+</script></body></html>
