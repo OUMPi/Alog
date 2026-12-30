@@ -1,12 +1,18 @@
-# Alog 1.1.28 · dsh 桌面本机版
+# Alog 1.1.29 · dsh 桌面本机版
 
-[Download · 下载 dsh-alog-1.1.28.tgz](https://github.com/OUMPi/Alog/releases/download/v1.1.31-preview.1/dsh-alog-1.1.28.tgz)
+[Download · 下载 dsh-alog-1.1.29.tgz](https://github.com/OUMPi/Alog/releases/download/dsh-v1.1.29-preview.1/dsh-alog-1.1.29.tgz)
 
-If local installation is available, use the plugin installer in dsh Desktop 0.2.2-rc.3 with the TGZ package. Check for `@alog` in a local main conversation. Requires Python 3.12 and Node.js with Zstandard support. Model usage may incur charges.
+If local installation is available, use the plugin installer in dsh Desktop 0.4.0-rc.2 with the TGZ package. Check for `@alog` in a local main conversation. Requires Python 3.12 and Node.js with Zstandard support. Model usage may incur charges.
 
-面向 macOS 上的 DeepSeek Harness Desktop 0.2.2-rc.3、Python 3.12 和支持 Zstandard 的 Node.js。使用 dsh 自己的模型 API。聊天模型和聊天思考强度保持原样，Alog 不复制密钥、不调用 Codex。
+面向 macOS 上的 DeepSeek Harness Desktop 0.4.0-rc.2、Python 3.12 和支持 Zstandard 的 Node.js。使用 dsh 自己的模型 API。聊天模型和聊天思考强度保持原样，Alog 不复制密钥、不调用 Codex。
 
-若 dsh Desktop 提供本地插件安装入口，请选择 `dsh-alog-1.1.28.tgz`。若当前版本不支持本地包，请勿直接覆盖现有插件目录。启用后，在本地主会话输入 `@alog` 核对入口。模型调用可能产生 API 费用。使用前请阅读[许可](LICENSE.md)。
+若 dsh Desktop 提供本地插件安装入口，请选择 `dsh-alog-1.1.29.tgz`。若当前版本不支持本地包，请勿直接覆盖现有插件目录。启用后，在本地主会话输入 `@alog` 核对入口。模型调用可能产生 API 费用。使用前请阅读[许可](LICENSE.md)。
+
+### Upgrade · 升级
+
+Fully quit and reopen dsh Desktop after installing. In a new local main chat, select `/alog` or `@alog` to choose a model, then its reasoning effort. Use `@alogproj` for project defaults. Choosing a model does not start tracking.
+
+安装后按 ⌘Q 完全退出并重新打开 dsh Desktop。在新建的本地主会话中选择 `/alog` 或 `@alog`，先选模型，再选思考强度。项目默认值使用 `@alogproj`。`dsh-alog` 是安装包名。选择模型不会开启追踪。
 
 ## 选择模型
 

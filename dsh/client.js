@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({id:'dsh-alog', factory:require=>{
       React.createElement('path', {d:'M33.75 39 V56 M25.25 47.5 H42.25 M65.25 51 H75.5',fill:'none',stroke:'#353264',strokeWidth:'5',strokeLinecap:'round'}),
     )
   }
-  const inject = ['sessions','slots','conversation','commandUi','modelDirectories','inputTriggers','remote','remote.commands']
+  const inject = ['sessions','slots','conversation','commandUi','modelDirectories','inputTriggers','remote','remote:commands']
   function apply(ctx) {
     const sessions=ctx.sessions, ui=ctx.commandUi
     const available = s => sessions.subagentAddress(s.sessionId)===undefined
