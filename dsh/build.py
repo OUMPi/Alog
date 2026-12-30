@@ -11,7 +11,7 @@ import os
 
 base = Path(__file__).resolve().parent
 core = ('capture', 'dsh', 'evidence', 'inference', 'ingest', 'ledger', 'memory', 'runtime', 'transport')
-names = ('index.js','client.js','host.js','bridge.py','package.json','cordis.patch.yml','LICENSE.md','README.md')
+names = ('index.js','client.js','sidebar.js','host.js','bridge.py','package.json','cordis.patch.yml','LICENSE.md','README.md')
 files = {n:(base/n).read_bytes() for n in (*names, *('runtime/'+m+'.py' for m in core))}
 version = json.loads(files['package.json'])['version']
 if not re.fullmatch(r'\d+\.\d+\.\d+',version):

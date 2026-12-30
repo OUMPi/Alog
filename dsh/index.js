@@ -1,3 +1,4 @@
+import {mountSidebar} from './sidebar.js'
 import {localCommand} from './host.js'
 import {homedir} from 'node:os'
 import {join, isAbsolute} from 'node:path'
@@ -14,11 +15,12 @@ const validName = s => typeof s === 'string' && /^[\w.][\w.:/@+-]{0,159}$/.test(
 const tracking = ['track start --consent','track stop','track status','track resume --consent']
 const handoffs = ['handoff include --consent','handoff exclude','handoff show']
 const usage = [
-  '@alog  选择当前会话的模型和思考强度。',
+  '@alog  选择模型和强度，确认后补录本会话、开启追踪并展开侧栏。',
   '@alogproj  选择当前项目的默认模型和思考强度。',
   '/alog inherit  取消会话覆盖，恢复项目默认设置。',
   '/alog check  在本机核对会话和模型。',
   '/alog import --consent  授权本次导入。原话保存在本机，脱敏片段交给所选 dsh API，可能计费。',
+  '/alogview  在右侧栏打开当前会话的 Alog。',
   '/alog show  查看已导入轮次和文档位置。',
   '/alog track start --consent  按已核对的模型持续导入本会话。下一次正常结束时导入已完成的轮次，脱敏内容交给该 API，可能计费。',
   '/alog track stop | status | resume --consent  停止、查看或重新授权。宿主重启后须重新检查并授权。',
@@ -60,13 +62,25 @@ async function preferences(h, scope, value, verify) {
   }
 }
 
-async function effective(agent) {
+async function effective(agent, defaultEffort) {
   const h = agent.session.header
   const own = await preferences(h, 'session')
   const project = own ? undefined : await preferences(h,'project')
-  const item = own || project || {follow:true, effort:'medium'}
+  const item = own || project || {follow:true, effort:defaultEffort}
   const {provider,model} = (item.follow ? agent.model?.current?.() : item) || {}
   return {provider,model,effort:item.effort,source:(own?'本会话':project?'项目默认':'默认')+(item.follow?' · 跟随会话':'')}
+}
+
+// Resolve an unset preference once per command. Pin the resulting effort
+// during import and revalidate explicit choices without replacing them.
+async function defaultFor(llm, {provider,model}, signal) {
+  if (!validName(provider) || !validName(model) || provider.toLowerCase()==='liantong') return
+  const {reasoning} = await llm.resolveModelInfo(provider,model,signal)
+  const levels = reasoning?.efforts?.map(e=>e.id) || []
+  if (!levels.length) return 'provider'
+  if (levels.includes('medium')) return 'medium'
+  if (levels.includes(reasoning.defaultEffort)) return reasoning.defaultEffort
+  if (levels.length===1) return levels[0]
 }
 
 async function validate(llm, route, signal) {
@@ -96,9 +110,31 @@ function sessionFile(h) {
 export function apply(ctx) {
   const busy = new Set(), checked = new WeakMap(), tracks = new Map()
   const pending = new Map(), disposed = new WeakSet()
+  const updated = mountSidebar(ctx, async (session,signal) => {
+    const h = session.header
+    if (disposed.has(session) || h?.version!==4 || h.id!==session.id || !sessionId.test(h.id) ||
+        !isAbsolute(h.cwd) || h.isSeeded!==false || h.origin || h.parentSession ||
+        (h.delegationDepth ?? 0)!==0 || session.inheritedEventCount)
+      return {ok:false,text:'仅支持本地项目主会话。'}
+    return localCommand(['panel',sessionFile(h),h.cwd,h.id,'',String(h.createdAt)],null,null,signal)
+  }, session => busy.has(session.id) || tracks.get(session.id)?.running, session => {
+    const t = tracks.get(session.id)
+    if (!t || t.session !== session) return null
+    if (t.controller.signal.aborted) return {active:false,status:t.status}
+    return {active:true,provider:t.route.provider,model:t.route.model,status:t.status}
+  })
   function pause(track, status) {
     track.controller.abort()
     track.status = status
+    updated(track.session)
+  }
+  async function refreshPreferences(h, scope) {
+    for (const t of tracks.values()) {
+      if (t.controller.signal.aborted || t.h.cwd!==h.cwd || (scope==='session' && t.h.id!==h.id)) continue
+      const next = await effective(t.agent,t.route.effort).catch(()=>null)
+      if (tracks.get(t.h.id)===t && !t.controller.signal.aborted && JSON.stringify(next)!==t.key)
+        pause(t,'模型偏好已变更，追踪已暂停。请用 @alog 重新选择并确认。')
+    }
   }
   function schedule(track) {
     if (!track.next || track.running || busy.has(track.h.id) || track.controller.signal.aborted) return
@@ -109,7 +145,7 @@ export function apply(ctx) {
     const verify = async () => {
       signal.throwIfAborted()
       track.verify()
-      if (tracks.get(track.h.id)!==track || JSON.stringify(await effective(track.agent))!==track.key)
+      if (tracks.get(track.h.id)!==track || JSON.stringify(await effective(track.agent,track.route.effort))!==track.key)
         throw new Error('route changed')
       signal.throwIfAborted()
       track.verify()
@@ -126,8 +162,9 @@ export function apply(ctx) {
         const h = track.h
         const result = await localCommand(['track ingest',sessionFile(h),h.cwd,h.id,'',String(h.createdAt),...boundary.map(String)],
           track.route,ctx.llm,signal,verify)
-        if (!result.ok) pause(track, '本次未完成，请核对来源后重新授权。'+result.text)
+        if (!result.ok) pause(track, '追踪已暂停。'+result.text)
         else if (!signal.aborted) {
+          updated(track.session)
           track.through = boundary[0]
           track.status = '持续追踪开启。'+result.text
         }
@@ -177,7 +214,9 @@ export function apply(ctx) {
         return fail('此客户端不在许可范围内。')
       const action = (rawInput ?? '').trim()
       if (attachments?.length) return fail('此命令不接收附件。')
-      const pick = /^set (project|session) (\S{1,1536})$/.exec(action)
+      const pick = /^set (project|session) (\S{1,1536})(?: --(consent|continue))?$/.exec(action)
+      const auto = pick?.[3]
+      if (auto && pick[1]!=='session') return fail('项目默认设置不启动追踪。')
       const cite = /^handoff cite (session-[0-9a-f-]{36}) ([1-9][0-9]{0,5}) (user|assistant)$/.exec(action)
       if (!pick && !cite && !['','help','model','check','show','import --consent','inherit',...tracking,...handoffs].includes(action))
         return fail('未导入。\n' + usage)
@@ -202,13 +241,23 @@ export function apply(ctx) {
         pending.delete(h.id)
         checked.delete(session)
         if (active) pause(active,'已停止，保留已提交历史。')
-        return reply('持续追踪已关闭。')
+        return reply(active?.running ? '追踪正在停止，当前处理结束后可重新开启。' : '持续追踪已关闭。')
       }
-      if (action==='track status') return reply(active?.status ?? '持续追踪关闭。')
+      if (action==='track status') {
+        if (active?.running && active.controller.signal.aborted) return reply('追踪正在停止，请稍后再检查。')
+        return reply(active?.status ?? '持续追踪关闭。')
+      }
       if (busy.has(h.id) || active?.running) return fail('本会话正在处理，请稍后重试。')
       busy.add(h.id)
-      const request = tracking.includes(action) ? {session} : null
+      const request = (auto || tracking.includes(action)) ? {session} : null
       if (request) pending.set(h.id,request)
+      function begin(route,key,next) {
+        if (active) active.controller.abort()
+        tracks.set(h.id,{h,session,agent,route,key,verify:verifySource,controller:new AbortController(),
+          status:next?'正在补录本会话已有对话。':'已开启追踪，等待下一轮纯文本对话。',through:-1,next})
+        checked.delete(session)
+        updated(session)
+      }
       try {
         if (pick) {
           const {provider,model,effort,follow} = JSON.parse(decodeURIComponent(pick[2]))
@@ -220,13 +269,41 @@ export function apply(ctx) {
           if (typeof follow!=='boolean' || !models.some(m=>m.id===model && m.provider===provider) ||
               (follow && (chat?.provider!==provider || chat?.model!==model)) || signal?.aborted)
             return fail('模型列表或聊天选择已变化，请重新打开。')
+          if (auto) {
+            if (!supportsEvents) return fail('宿主无法持续追踪，请改用按次导入。')
+            if (auto==='continue' && (!active || active.session!==session || active.controller.signal.aborted ||
+                active.route.provider!==provider || active.route.model!==model))
+              return fail('追踪已关闭或模型已变化，请重新打开 @alog 确认。')
+            const guard = () => {
+              verify()
+              if (pending.get(h.id)!==request) throw new Error('cancelled')
+              const current=agent.model?.current?.()
+              if (follow && (current?.model!==model || current?.provider!==provider)) throw new Error('session changed')
+            }
+            guard()
+            if (!await ctx.sessions.flush(session)) return fail('当前会话尚未保存，未启动追踪。')
+            guard()
+            const prepared = await localCommand(['prepare',sessionFile(h),h.cwd,h.id,commandId,String(h.createdAt)],null,null,signal)
+            guard()
+            if (!prepared.ok) return fail(prepared.text)
+            const next=prepared.boundary
+            if (next!==null && (!Array.isArray(next) || next.length!==3 || !next.every(Number.isSafeInteger)))
+              return fail('无法核对会话轮次，未启动追踪。')
+            await preferences(h,'session',follow ? {follow,effort} : {...route,follow},guard)
+            guard()
+            const selected={...route,source:follow?'本会话 · 跟随会话':'本会话'}
+            begin(selected,JSON.stringify(selected),next)
+            return reply('已开启本会话追踪，'+(next?'正在补录已有对话。':'等待首轮对话。')+'可用 /alog track stop 停止。')
+          }
           await preferences(h,pick[1],follow ? {follow,effort} : {...route,follow},verify)
           checked.delete(session)
+          await refreshPreferences(h,pick[1])
           return reply((pick[1]==='project'?'项目默认':'本会话')+' · '+(follow?'跟随会话 · ':'')+label(route)+'。仅保存设置，未导入。')
         }
         if (action==='inherit') {
           await preferences(h,'session',null,verify)
           checked.delete(session)
+          await refreshPreferences(h,'session')
         }
         if (action.startsWith('handoff ')) {
           const op = cite ? 'handoff cite' : action.replace(' --consent','')
@@ -239,8 +316,17 @@ export function apply(ctx) {
           return ok ? reply(text) : fail(text)
         }
         const route = await effective(agent)
+        if (!route.effort && action!=='show') {
+          try { route.effort = await defaultFor(ctx.llm,route,signal) }
+          catch {
+            if (!['','help','model','inherit'].includes(action))
+              return fail('无法读取模型目录，请用 @alog 检查可用模型。')
+          }
+          if (!route.effort && !['','help','model','inherit'].includes(action))
+            return fail('无法确定默认思考强度，请用 @alog 选择可用的模型和强度。')
+        }
         const key = JSON.stringify(route)
-        const description = route.source+' · '+label(route)
+        const description = route.effort ? route.source+' · '+label(route) : '请用 @alog 选择可用的模型和强度。'
         if (['','help','model','inherit'].includes(action)) return reply(description+'\n'+usage)
         if (tracking.includes(action)) {
           if (!supportsEvents) return fail('宿主未提供可信的会话结束事件。仍可按次导入。')
@@ -250,13 +336,10 @@ export function apply(ctx) {
           const unavailable = await validate(ctx.llm,route,signal)
           if (unavailable) return fail(unavailable)
           verify()
-          if (JSON.stringify(await effective(agent))!==key) return fail('模型或强度已变化，请重新检查。')
+          if (JSON.stringify(await effective(agent,route.effort))!==key) return fail('模型或强度已变化，请重新检查。')
           verify()
           if (pending.get(h.id)!==request) return fail('本次追踪授权已撤回。')
-          tracks.set(h.id,{h,session,agent,route,key,verify:verifySource,controller:new AbortController(),
-            status:'持续追踪开启。等待宿主确认本会话结束事件。',
-            through:-1,next:action==='track resume --consent' ? approval.boundary : null})
-          checked.delete(session)
+          begin(route,key,action==='track resume --consent' ? approval.boundary : null)
           return reply('已授权持续追踪本会话。'+description+'。可用 /alog track stop 停止。')
         }
         if (action==='check') checked.delete(session)
@@ -273,7 +356,7 @@ export function apply(ctx) {
         if (action==='import --consent') {
           const models = await ctx.llm.listModels(route.provider)
           if (!models.some(m=>m.id===route.model && m.provider===route.provider) ||
-              JSON.stringify(await effective(agent))!==key || signal?.aborted) {
+              JSON.stringify(await effective(agent,route.effort))!==key || signal?.aborted) {
             checked.delete(session)
             return fail('所选 dsh 模型或强度已变化，请重新检查。')
           }
@@ -281,12 +364,13 @@ export function apply(ctx) {
         verify()
         const checkRoute = async () => {
           verify()
-          if (JSON.stringify(await effective(agent))!==key) throw new Error('route changed')
+          if (JSON.stringify(await effective(agent,route.effort))!==key) throw new Error('route changed')
           verify()
         }
         const {ok,text,boundary} = await localCommand([action,file,h.cwd,h.id,commandId,String(h.createdAt)],route,ctx.llm,signal,checkRoute)
         verify()
         if (!ok) return fail(text)
+        if (action==='import --consent') updated(session)
         if (action==='check') {
           await checkRoute()
           if (!Array.isArray(boundary) || boundary.length!==3 || !boundary.every(Number.isSafeInteger)) return fail('无法核对最后的完成轮次。')
@@ -296,7 +380,7 @@ export function apply(ctx) {
         return reply(text)
       } catch (err) {
         checked.delete(session)
-        return fail(signal?.aborted ? '已取消，请回原会话检查导入进度。' :
+        return fail(signal?.aborted || err?.message==='cancelled' ? '已取消，请回原会话检查导入进度。' :
           err?.message==='session changed' ? '会话已变化，请回到原会话重新检查。' :
           '处理未完成，请检查 dsh 模型、会话和本机运行环境。')
       }

@@ -1,6 +1,6 @@
 {
   "name": "dsh-alog",
-  "version": "1.1.29",
+  "version": "1.1.35",
   "description": "Alog · 主会话导入、持续追踪与项目交接",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -24,7 +24,9 @@
         "@deepseek-ai/dsh-client-ui-commands",
         "@deepseek-ai/dsh-client-ui-model-selection",
         "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-api-remotes"
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
       ],
       "platform": "web"
     }

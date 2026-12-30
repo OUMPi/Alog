@@ -24,7 +24,7 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p><strong>既然代码可以有 diff，为什么会话不能有 diff？</strong></p>
 <h2 id="认识-alog">认识 Alog</h2>
 <p>Alog 是一个运行在 AI 编程环境中的异步代理。<a href="Codex.md">安装 Alog</a> 后，在 Codex 会话中输入 <code>@alog</code>，从抽屉里选中一个模型，按下 Tab，就能看到这个模型支持的思考强度。选择合适的强度，单独发送这一选项，即可授权并开启当前会话的追踪。</p>
-<p>如果你使用的是 <a href="dsh.md">dsh Desktop</a>，同样可以输入 <code>@alog</code>，选择模型和思考强度，也可以让 Alog 跟随当前会话的模型。发送 <code>/alog check</code> 检查当前会话，确认后发送 <code>/alog track start --consent</code>，即可开启追踪。</p>
+<p>如果你使用的是 <a href="dsh.md">dsh Desktop</a>，同样可以输入 <code>@alog</code> 或 <code>/alog</code>，选择模型和思考强度。确认后，Alog 会补录已有的对话，开启追踪并打开右侧栏。想再看时，输入 <code>/alogview</code>。</p>
 <p>接下来，你可以像往常一样与 AI 交流，无需额外标记、手动整理或中断讨论。</p>
 <p><em>目前，Agent 之间的消息（A2A）仅用于离线演示。</em></p>
 <p>Alog 在后台按议题跟踪<strong>采纳、否决与变更</strong>。它会结合上下文，识别你明确表达的决定和回复中隐含的变化。</p>
@@ -80,34 +80,38 @@ How about <strong>Alog for your AI chats</strong>?</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>@alog</code></td>
-<td>选择模型和思考强度，也可以跟随当前会话的模型。</td>
+<td><code>@alog</code> / <code>/alog</code></td>
+<td>选择模型和思考强度，也可以跟随当前会话的模型。确认后补录已完成的对话并开启追踪，可能产生 API 费用。</td>
 </tr>
 <tr class="even">
+<td><code>/alogview</code></td>
+<td>打开右侧栏。点击数字，回看当时的原话。</td>
+</tr>
+<tr class="odd">
 <td><code>/alog check</code></td>
 <td>检查当前会话能否导入，查看可用轮次。</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>/alog import --consent</code></td>
 <td>一次性导入当前会话已保存的内容，不开启持续追踪。</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>/alog track start --consent</code></td>
 <td>开启持续追踪，从下一轮对话结束时开始整理已有记录。</td>
 </tr>
-<tr class="odd">
-<td><code>/alog show</code></td>
-<td>查看整理进度、摘要和文档位置。</td>
-</tr>
 <tr class="even">
+<td><code>/alog show</code></td>
+<td>查看已导入的轮次、整理进度和文档位置。</td>
+</tr>
+<tr class="odd">
 <td><code>/alog track status</code></td>
 <td>查看当前会话的追踪状态。</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>/alog track stop</code></td>
 <td>停止追踪，保留已有记录。</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>/alog track resume --consent</code></td>
 <td>中断后重新检查会话，再用此命令恢复追踪。</td>
 </tr>

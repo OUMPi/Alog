@@ -22,7 +22,15 @@ assert.ok(plugin.inject.includes('remote:commands'))
 assert.ok(!plugin.inject.includes('remote.commands'))
 const model = {id:'one',name:'One',reasoning:{efforts:[{id:'high'},{id:'medium'}]}}
 const directory = {groups:[{id:'local',name:'local',models:[model]}],current:{provider:'local',model:'one'}}
+const panels=[]
+let currentTrack=null
+globalThis.fetch=async url=>{
+  assert.match(url,/mode=status/)
+  return Response.json({ok:true,value:{track:currentTrack}})
+}
 plugin.apply({
+  get:key=>key==='sidebarRight'?{openTabIn:(...args)=>panels.push(args)}:null,
+  inject(){},
   sessions:{scope:id=>id,subagentAddress:id=>id==='child'?'child':undefined},
   commandUi:{popupFor:()=>popup, decorate:def=>{trigger=def}},
   slots:{inject:(_,cb)=>cb(),register:(_,component)=>{shortcut=component}},
@@ -55,6 +63,9 @@ for (const entry of await choices('alog')) {
   const levels=opened.at(-1).menu
   const options=await levels.options()
   assert.deepEqual(options.map(o=>o.id),['medium','high','back'])
+  assert.equal(Boolean(options[0].confirmation),scope==='session')
+  if(scope==='session')assert.match(options[0].confirmation.description,/API 费用/)
+  assert.equal(options[2].confirmation,undefined)
   const before=writes.length
   await levels.onSelect(options[2])
   assert.equal(writes.length,before)
@@ -63,6 +74,8 @@ for (const entry of await choices('alog')) {
   await opened.at(-1).menu.onSelect(options[scope==='project'?1:0])
   const [cmd,op,saved,payload]=writes.at(-1).split(' ')
   assert.deepEqual([cmd,op,saved],['/alog','set',scope])
+  assert.equal(writes.at(-1).endsWith(' --consent'),scope==='session')
+  assert.deepEqual(panels,[['test','alog']])
   const selection=JSON.parse(decodeURIComponent(payload))
   assert.equal(selection.effort,scope==='project'?'high':'medium')
   assert.equal(selection.follow,scope==='session')
@@ -110,3 +123,38 @@ assert.match(second.searchLabels().placeholder, /2\/2 思考强度/)
 await second.onSelect((await second.options()).find(x=>x.id==='high'),session)
 assert.match(writes.at(-1), /^\/alog set session /)
 console.log('PASS /alog -> model -> effort -> session')
+
+currentTrack={active:true,provider:'local',model:'one'}
+await first.onSelect(modelRow,session)
+const again=opened.at(-1).menu
+const medium=(await again.options())[0]
+assert.equal(medium.confirmation,undefined)
+await again.onSelect(medium,session)
+assert.match(writes.at(-1),/ --continue$/)
+currentTrack.model='other'
+await first.onSelect(modelRow,session)
+assert.ok((await opened.at(-1).menu.options())[0].confirmation)
+console.log('PASS confirmation, auto-open, project preference only, model change')
+
+currentTrack=null
+for (const [ids,defaultEffort,expected] of [
+  [['off','low','high','max'],'high',['high','off','low','max']],
+  [['off'],'off',['off']],
+  [['low','medium','high'],'high',['medium','low','high']],
+  [['off','low','low'],'high',['off','low']],
+  [[],undefined,['provider']]
+]) {
+  model.reasoning={defaultEffort,efforts:ids.map(id=>({id}))}
+  const [follow]=await first.options(session)
+  await first.onSelect(follow,session)
+  const levels=opened.at(-1).menu
+  const rows=await levels.options()
+  assert.deepEqual(rows.map(r=>r.id),[...expected,'back'])
+  assert.ok(rows.slice(0,-1).every(r=>r.confirmation))
+  if (!ids.includes('medium')) await assert.rejects(levels.onSelect({id:'medium'},session))
+}
+directory.current=null
+assert.equal((await first.options(session)).length,1)
+directory.groups=[]
+assert.deepEqual(await first.options(session),[])
+console.log('PASS native effort catalog, off-only, no controls, missing current and empty catalog')

@@ -1,5 +1,4 @@
 """One explicit, completed dsh v4 main session. Never scans the user's session directory."""
-import argparse
 import json
 import math
 import os
@@ -59,9 +58,38 @@ def decode(file):
 
 def routing(names):
     provider,model=names.get('provider'),names.get('model')
-    require(all(isinstance(s,str) and s.strip() for s in (provider,model))
-            and provider.strip().lower()!='liantong'
-            and not capture.restricted_client(provider,model,names.get('api')),'无法确认来源或来源不在许可范围内')
+    require(all(isinstance(s,str) and s.strip() for s in (provider,model)),
+            '会话的服务商或模型记录不完整。')
+    require(provider.strip().lower()!='liantong',
+            '历史含当前版本不支持的 liantong 路由。请从新会话第一轮起使用受支持的模型。')
+    require(not capture.restricted_client(provider,model,names.get('api')),
+            '该会话的模型或接口不在 Alog 许可范围内。')
+
+
+def replay(message):
+    source=message['source']
+    state=source.get('replayState') or {}
+    response=state.get('response')
+    require(isinstance(response,dict),'缺少回复回放记录。')
+    if response.get('kind')=='deepseek-messages':
+        # Native v1 stores provider in the enclosing source. Completion is
+        # established by step/end and turn/end before the pair is committed.
+        require(source['provider']=='deepseek-account' and type(response.get('version')) is int
+                and response['version']==1,'未识别的 DeepSeek 回放来源或版本。')
+        require(response.get('model')==source['model']
+                and response.get('provider',source['provider'])==source['provider']
+                and response.get('stopReason','stop')=='stop','DeepSeek 回放模型不匹配或回复未完成。')
+        routing(dict(response,provider=source['provider']))
+        blocks=state.get('blocks')
+        content=message.get('content')
+        require(isinstance(blocks,list) and isinstance(content,list) and len(blocks)==len(content)
+                and all(isinstance(b,dict) and isinstance(c,dict) and b.get('type')==c.get('type')
+                        for b,c in zip(blocks,content)), 'DeepSeek 回复与回放内容类型不匹配。')
+        return dict(message,content=[b for b in content if b['type']!='reasoning'])
+    routing(response)
+    require(response['provider']==source['provider'] and response['model']==source['model']
+            and response.get('stopReason')=='stop','该回合未正常结束或来源有变化')
+    return message
 
 
 def text(message,role,kind):
@@ -80,7 +108,7 @@ _METADATA={'permission/preset','sandbox/mode','approval/policy','agent/inbox/spl
            'session/title','system/message'}
 
 
-def conversation(rows,project):
+def conversation(rows,project,*,allow_empty=False):
     """Validate all boundaries before creating even the first receipt."""
     head=rows[0]
     require(head['type']=='session' and head['version']==4 and head.get('isSeeded') is False
@@ -116,7 +144,9 @@ def conversation(rows,project):
             state='input'
         elif kind=='user/message':
             require(event.get('surfaceOp')=='append')
-            if d['source']['kind']=='runtime-context':
+            # dsh desktop appends the skill catalog and clock under the user role.
+            if d['source']['kind'] in ('runtime-context','skill-catalog','time-context'):
+                require(d.get('role')=='user')
                 continue
             require(state=='input')
             question=(stamp,text(d,'user','user'))
@@ -127,10 +157,7 @@ def conversation(rows,project):
             src=msg['source']
             routing(src)
             require(route and all(src[k]==route[k] for k in ('provider','model')),'回复与本轮服务来源不匹配')
-            response=src['replayState']['response']
-            routing(response)
-            require(response['provider']==src['provider'] and response['model']==src['model']
-                    and response.get('stopReason')=='stop','该回合未正常结束或来源有变化')
+            msg=replay(msg)
             answer=(stamp,text(msg,'assistant','model'))
             state='settled'
         elif kind=='step/end':
@@ -142,8 +169,9 @@ def conversation(rows,project):
             pairs.append((question,answer))
             state='idle'
         else:
-            raise ValueError('含尚未支持的 dsh 事件，未处理')
-    require(state=='idle' and pairs and tick<=time.time()*1000+3000,'会话未结束或时钟异常')
+            event_name = kind if isinstance(kind,str) and re.fullmatch(r'[a-zA-Z0-9_./-]{1,96}',kind) else 'unknown'
+            raise ValueError(f'暂不支持 dsh 事件 {event_name}，本次未导入。')
+    require(state=='idle' and (pairs or (allow_empty and turn==0)) and tick<=time.time()*1000+3000,'会话未结束或时钟异常')
     return 'dsh-'+head['id'],pairs
 
 

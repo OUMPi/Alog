@@ -23,7 +23,7 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p><strong>If code can have diffs, why can’t conversations?</strong></p>
 <h2 id="introducing-alog">Introducing Alog</h2>
 <p>Alog is an asynchronous agent that runs alongside your AI coding assistant. After <a href="Codex.md">installing Alog</a>, type <code>@alog</code> in your Codex conversation. Choose a model from the menu and press Tab to see the reasoning levels it supports. Send your choice on its own to authorize tracking for this conversation.</p>
-<p>In <a href="dsh.md">dsh Desktop</a>, type <code>@alog</code> to choose a model and reasoning level, or let Alog follow your chat model. Run <code>/alog check</code> to check the conversation, then send <code>/alog track start --consent</code> to start tracking.</p>
+<p>In <a href="dsh.md">dsh Desktop</a>, type <code>@alog</code> or <code>/alog</code> and choose a model and reasoning level. Once you confirm, Alog catches up on your conversation, starts tracking and opens the sidebar. Type <code>/alogview</code> to open it again.</p>
 <p>Keep talking to your AI as usual. There’s no need to tag messages, take notes, or pause the discussion.</p>
 <p><em>Agent-to-agent (A2A) messages are currently supported only in offline examples.</em></p>
 <p>For each topic, Alog tracks <strong>what you’ve accepted, what you’ve ruled out, and what’s changed</strong>. It uses the surrounding conversation to pick up both explicit decisions and changes implied by your replies.</p>
@@ -79,34 +79,38 @@ How about <strong>Alog for your AI chats</strong>?</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>@alog</code></td>
-<td>Choose a model and reasoning level, or follow the model you’re chatting with.</td>
+<td><code>@alog</code> / <code>/alog</code></td>
+<td>Choose a model and reasoning level, or follow your chat model. Confirm to import completed turns and start tracking. API charges may apply.</td>
 </tr>
 <tr class="even">
+<td><code>/alogview</code></td>
+<td>Open the sidebar. Click a number to revisit the original exchange.</td>
+</tr>
+<tr class="odd">
 <td><code>/alog check</code></td>
 <td>Check whether you can import this conversation and see which turns are available.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>/alog import --consent</code></td>
 <td>Import the saved conversation once without starting ongoing tracking.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>/alog track start --consent</code></td>
 <td>Start tracking. Alog processes the saved history when the next turn finishes.</td>
 </tr>
-<tr class="odd">
-<td><code>/alog show</code></td>
-<td>View progress, the summary and the location of the document.</td>
-</tr>
 <tr class="even">
+<td><code>/alog show</code></td>
+<td>Check how many turns Alog has processed and where the document is saved.</td>
+</tr>
+<tr class="odd">
 <td><code>/alog track status</code></td>
 <td>Check the tracking status of this conversation.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>/alog track stop</code></td>
 <td>Stop tracking and keep the existing log.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>/alog track resume --consent</code></td>
 <td>After an interruption, check the conversation again, then use this command to resume tracking.</td>
 </tr>

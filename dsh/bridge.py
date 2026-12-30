@@ -10,7 +10,13 @@ import dsh
 from dsh import capture, inference, ingest, ledger, require
 
 
-def current(rows, project, sid, cmd, created, boundary=None, *, allow_tail_command=False):
+# These events carry bookkeeping, not conversation text. Receipt positions use the
+# original dsh sequence, before command rows are removed and events renumbered.
+_DELIVERY = 'session-log-deepseek/delivery-accepted'
+_TRAILING = {'session/title', _DELIVERY}
+
+
+def current(rows, project, sid, cmd, created, boundary=None, *, allow_tail_command=False, allow_empty=False):
     head = rows[0]
     require(head['id'] == sid and head['createdAt'] == created and not head.get('origin')
             and not head.get('parentSession') and not head.get('inheritedEventCount'),
@@ -34,6 +40,14 @@ def current(rows, project, sid, cmd, created, boundary=None, *, allow_tail_comma
         require(type(row['seq']) is int and row['seq'] == index and
                 type(tick) is int and previous <= tick <= dsh.time.time()*1000+3000)
         previous = tick
+        if tag == _DELIVERY:
+            through = data.get('throughSeq')
+            require(data.get('sessionId') == sid and data.get('sessionFormatVersion') == head['version']
+                    and type(through) is int and 0 <= through < index, '会话日志回执与已保存轮次不匹配。')
+            continue
+        if tag == 'environment/change':
+            require(isinstance(data.get('id'), str) and data['id'], '缺少会话环境标识。')
+            continue
         if tag == 'command/run':
             key = data['commandId']
             require(data['name'] == 'alog' and data['source'] == {'kind': 'user'}
@@ -41,7 +55,7 @@ def current(rows, project, sid, cmd, created, boundary=None, *, allow_tail_comma
                     '该会话包含其他指令或未知来源，未导入。')
             if key == cmd:
                 # dsh can set the title asynchronously during the flush.
-                require(all(r['type'] == 'session/title' for r in rows[index+2:]),
+                require(all(r['type'] in _TRAILING for r in rows[index+2:]),
                         '会话仍在变化，请稍后重试。')
             seen.add(key)
             running.add(key)
@@ -64,18 +78,34 @@ def current(rows, project, sid, cmd, created, boundary=None, *, allow_tail_comma
                     result.append(dict(retained_header, seq=len(result)-1, time=tick))
                 message = data['message']
                 require(isinstance(message['content'], list))
-                visible = [b for b in message['content'] if b.get('type') != 'reasoning']
-                row = dict(row, data=dict(data, message=dict(message, content=visible)))
+                # Native replay needs its original alignment until block types are checked.
+                response = message['source']['replayState']['response']
+                if response.get('kind') != 'deepseek-messages':
+                    visible = [b for b in message['content'] if b.get('type') != 'reasoning']
+                    row = dict(row, data=dict(data, message=dict(message, content=visible)))
             result.append(dict(row, seq=len(result)-1))
     trailing = [row['data']['commandId'] for row in rows[1:] if row['type']=='command/run'
                 and row['data']['commandId'] in running]
     if allow_tail_command and len(trailing)==1:
-        require(next(row['type'] for row in reversed(rows[1:]) if row['type']!='session/title')=='command/run',
+        require(next(row['type'] for row in reversed(rows[1:]) if row['type'] not in _TRAILING)=='command/run',
                 '会话仍在变化，请稍后重试。')
     else:
         require(running == ({cmd} if cmd else set()), '无法确认当前指令已保存，请稍后重试。')
-    require(any(r['type'] == 'turn/end' for r in result), '请先完成一轮纯文本对话。')
-    return dsh.conversation(result, project)
+    require(allow_empty or any(r['type'] == 'turn/end' for r in result), '请先完成一轮纯文本对话。')
+    return dsh.conversation(result, project, allow_empty=allow_empty)
+
+
+def dialogue_turns(pairs):
+    """Map ledger positions to original dsh turns, including legacy shortcut gaps."""
+    return [i for i, (question, _) in enumerate(pairs, 1) if not ingest.is_control(question[1])]
+
+
+def reviewed_state(root, session, pairs):
+    turns = dialogue_turns(pairs)
+    rows = ledger._journal(root)
+    items, analyzed = ledger._state(rows, session)
+    require(analyzed == max(0, len(turns)-1), '处理记录不完整，请保留原会话并核对导入进度。')
+    return rows, items, analyzed, turns
 
 
 def imported(project, source, sid, created, cmd=None, pin=None):
@@ -85,17 +115,17 @@ def imported(project, source, sid, created, cmd=None, pin=None):
     with ledger._lock(root/'service.lock'):
         state = ingest.read(root/'import.json', {})
         count = state.get('count')
-        require(type(count) is int and 0 < count <= len(pairs) and 'pending' not in state
+        require('pending' not in state, '导入尚未完成。请稍后刷新，若已中断请用 @alog 重新确认。')
+        require(type(count) is int and 0 < count <= len(pairs)
                 and state.get('signature') == capture.digest(session,pairs[:count])
                 and (pin is None or state['signature'] == pin), '已授权历史失效或导入仍在进行。')
         require(ingest.read(root/'settings.json',{}).get('session_id') == session)
-        rows = ledger._journal(root)
-        items, analyzed = ledger._state(rows,session)
-        require(analyzed == count-1, '处理记录不完整。')
-        return state['signature'], pairs[:count], items, ledger.tracks(root,list(items.values()),rows,internal=True)
+        pairs = pairs[:count]
+        rows, items, _, turns = reviewed_state(root, session, pairs)
+        return state['signature'], pairs, items, ledger.tracks(root,list(items.values()),rows,internal=True), turns
 
 
-def located(ref, pairs):
+def located(ref, pairs, turns):
     quote = ref.get('quote')
     role = {'用户':'user', '助手':'assistant'}.get(ref.get('role'))
     if not role or not isinstance(quote,str) or not quote:
@@ -103,11 +133,45 @@ def located(ref, pairs):
     column = 0 if role == 'user' else 1
     preferred = ref.get('turn')
     if type(preferred) is int:
-        turn = preferred + (role == 'user')
-        if 1 <= turn <= len(pairs) and quote in pairs[turn-1][column][1]:
-            return turn, role
-    matches = [i for i,pair in enumerate(pairs,1) if quote in pair[column][1]]
+        pos = preferred + (role == 'user')
+        if 1 <= pos <= len(turns):
+            turn = turns[pos-1]
+            if quote in pairs[turn-1][column][1]:
+                return turn, role
+    matches = [i for i in turns if quote in pairs[i-1][column][1]]
     return (matches[0], role) if len(matches)==1 else None
+
+
+def sidebar(project, source, sid, created):
+    """Use the same current-session proof and reviewed tracks as project handoff."""
+    require(dsh.re.fullmatch(dsh._SESSION, sid))
+    root = dsh.destination(project, 'dsh-' + sid)
+    if not (root / 'import.json').is_file():
+        return dict(text='', panel=None)
+    _, pairs, _, tracks, turns = imported(project, source, sid, created)
+    citations = []
+    def refs(entries):
+        numbers = []
+        for ref in entries:
+            origin = located(ref, pairs, turns)
+            if not origin:
+                continue
+            turn, role = origin
+            record = dict(turn=turn, role=role, quote=ref['quote'])
+            if record not in citations:
+                citations.append(record)
+            n = citations.index(record) + 1
+            if n not in numbers:
+                numbers.append(n)
+        return numbers
+    panel = dict(overview=tracks.get('overview', ''), citations=citations, waitingForFeedback=len(turns)<2,
+                 overviewRefs=refs(tracks.get('overviewRefs', [])))
+    for side in ('pros', 'cons'):
+        panel[side] = [dict(title=b['title'], parts=[
+            dict(text=p['text'], refs=refs(p['refs'])) for p in b['parts']])
+            for b in tracks[side]]
+    require(len(json.dumps(panel, ensure_ascii=False)) < 245760, '摘要过长，请用 /alog show 查看文档。')
+    return dict(text='', panel=panel)
 
 
 def handoff(action, project, sid, source, cmd, created, extra):
@@ -143,7 +207,7 @@ def handoff(action, project, sid, source, cmd, created, extra):
             try:
                 require(dsh.re.fullmatch(dsh._SESSION,member) and isinstance(proof,dict))
                 path = source.parent.parent/member/source.name
-                _,pairs,items,tracks = imported(project,path,member,proof['created'],pin=proof['signature'])
+                _,pairs,items,tracks,turns = imported(project,path,member,proof['created'],pin=proof['signature'])
             except (ValueError, KeyError, TypeError, OSError):
                 invalid.append(member)
                 continue
@@ -155,7 +219,7 @@ def handoff(action, project, sid, source, cmd, created, extra):
                             details.append(label+'：'+'；'.join(item[key]))
                 details = tuple(line[:500] for line in details if line)
                 sources = sections[side].setdefault((title[:160],details),set())
-                verified = [origin for ref in refs if (origin:=located(ref,pairs))]
+                verified = [origin for ref in refs if (origin:=located(ref,pairs,turns))]
                 sources.update((member,*origin) for origin in verified)
                 if not verified:
                     sources.add((member,0,''))
@@ -204,16 +268,21 @@ def commit_permission():
 
 
 def main(action, file, cwd, sid, cmd, created, *extra):
-    require(not capture.restricted_client() and action in ('check', 'show', 'import --consent', 'track ingest',
+    require(not capture.restricted_client() and action in ('panel', 'prepare', 'check', 'show', 'import --consent', 'track ingest',
                                                 'handoff include', 'handoff exclude', 'handoff show', 'handoff cite'))
     project = Path(cwd).resolve(strict=True)
     require(str(project) == cwd and project.is_dir(), '无法确认当前项目目录。')
+    if action == 'panel':
+        return sidebar(project, Path(file), sid, int(created))
     if action.startswith('handoff '):
         return handoff(action, project, sid, Path(file), cmd, int(created), extra)
     boundary = tuple(map(int,extra)) if action == 'track ingest' else None
     rows = dsh.decode(Path(file))
-    session, pairs = current(rows, project, sid, cmd or None, int(created), boundary)
-    if action == 'check':
+    session, pairs = current(rows, project, sid, cmd or None, int(created), boundary,
+                            allow_empty=action == 'prepare')
+    if action == 'prepare' and not pairs:
+        return dict(text='等待首次对话。', boundary=None)
+    if action in ('check', 'prepare'):
         last = next(row for row in reversed(rows[1:]) if row['type']=='turn/end')
         return dict(text=f'本地检查通过，共 {len(pairs)} 轮。未导入，未调用模型。使用 /alog 查看授权说明。',
                     boundary=[last['seq'],last['time'],last['data']['turn']])
@@ -233,8 +302,7 @@ def main(action, file, cwd, sid, cmd, created, *extra):
                     and state.get('signature') == capture.digest(session, pairs[:count])
                     and (root/'Alog.md').is_file(), missing)
             require(ingest.read(root/'settings.json',{}).get('session_id')==session,missing)
-            items, analyzed = ledger._state(ledger._journal(root),session)
-            require(analyzed == count-1, '处理记录不完整，请保留原会话并核对导入进度。')
+            _, items, analyzed, turns = reviewed_state(root, session, pairs[:count])
             statuses = [i['status'] for i in items.values()
                         if i.get('useful') is not False and not i.get('superseded_by')]
             pending=sum(status in ledger._ACTIVE for status in statuses)
@@ -243,7 +311,7 @@ def main(action, file, cwd, sid, cmd, created, *extra):
                    f'采纳 {statuses.count("accepted")} 项，否决 {statuses.count("rejected")} 项。')
             if count<len(pairs):
                 msg+='新轮次尚未导入，请用 /alog check 核对后按次授权。'
-            elif count==1:
+            elif len(turns)<2:
                 msg+='等待下一轮用户反馈。'
     if (root/'Alog.pending.md').exists():
         msg += '另有待合并更新 Alog.pending.md。'
