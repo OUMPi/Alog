@@ -1,6 +1,6 @@
 # Alog 1.1.32
 
-[Download · 下载 Alog-1.1.32.zip](https://github.com/OUMPi/Alog/releases/download/v1.1.32-preview.1/Alog-1.1.32.zip)
+[Download · 下载 Alog-1.1.32.zip](https://github.com/OUMPi/Alog/releases/download/v1.1.32-preview.2/Alog-1.1.32.zip)
 
 Download and extract the ZIP. In the extracted Alog folder, run the commands below with Python 3.11+ and the Codex CLI. Enable the hooks in Codex Desktop before starting a new chat. Model usage may incur charges.
 
