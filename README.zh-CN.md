@@ -1,17 +1,22 @@
 <h1 align="center"><img src="assets/alog.svg" width="40" height="40" alt="" valign="middle"> <span>Alog</span></h1>
-<p align="center" lang="en">You have a <strong>Vlog</strong> for your videos,<br>
-a <strong>Plog</strong> for your photos.<br>
-How about <strong>Alog for your AI chats</strong>?</p>
-<p align="center" lang="en"><em>Log what you accept and decline.</em></p>
+<p align="center" lang="zh-CN">视频有 <strong>Vlog</strong>，照片有 <strong>Plog</strong>。<br>
+和 AI 的对话呢？有 <strong>Alog</strong>。</p>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#认识-alog">查看用法</a></p>
-<p>模型会遗忘，人也会遗忘。甚至随着模型能力越来越强，代码生成和修改的速度越来越快，人类理解、追踪和掌握项目的能力可能成为新的瓶颈。</p>
-<p>Alog 解决的是 Vibe Coding 过程中，人类逐渐失去<strong>对项目全局的掌控</strong>这个问题。</p>
-<p>Alog 将你与 AI 的对话按议题梳理，并随着讨论的深入，持续更新每个议题的进展和结论。</p>
-<p>随着讨论的推进，<strong>ACCEPTED</strong> 里采纳的内容逐渐勾勒出整个项目的框架。<strong>DECLINED</strong> 里那些被否决的方案和当时的理由，记录了项目是如何一步步走到今天的。</p>
-<p align="center"><strong>代码有 diff，会话也应该有。</strong></p>
+<p>前几天，我和 AI 一起讨论一个多智能体系统的架构设计。</p>
+<p>起初，单凭印象，我就能讲清楚整个系统是如何运转的。</p>
+<p>可随着讨论的深入，最初的设计也几经修改。再想从头讲一遍，我就得一边讲，一边往回翻聊天记录了。</p>
+<p>和 AI 一起创造东西时，我们似乎很容易陷入这样的境地。<strong>每一个细节都越来越清晰，整个项目的轮廓却越来越模糊。</strong></p>
+<p>于是，我给自己找了一位小书记员。</p>
+<p>我们聊架构，聊设计，聊实现，偶尔跑题，又在几十轮之后推翻昨天的决定。Alog 就在一旁，安静地把散落在对话各处的议题一点点梳理清楚。</p>
+<p>渐渐地，<strong>ACCEPTED</strong> 里留下的，便是整个项目的蓝图。</p>
+<p>而 <strong>DECLINED</strong> 里那些曾经认真考虑过、最终又放下的方案，讲述了我们是怎样一步步走到今天的。</p>
+<p align="center"><strong>代码有 diff，对话为什么不能也有？</strong></p>
+<p align="center" lang="en"><strong>Let the conversation wander. Keep the whole project in sight. ——Alog</strong></p>
+<p align="center"><strong>思绪无拘，全局尽收眼底。</strong></p>
 <p><img src="assets/decision-replay-zh.gif" alt="同一个议题改了主意，看看 ACCEPTED 和 DECLINED 怎样更新。" width="100%"></p>
 <p><em>合成对话离线回放，使用预设分类和摘要。</em></p>
-<h2 id="为什么做-alog">为什么做 Alog？</h2>
+<details>
+<summary id="为什么做-alog"><strong>为什么做 Alog？</strong></summary>
 <p>我在设计一个 AI 智能体项目时，逐渐意识到了这个问题。</p>
 <p>在一个持续数天、包含数百轮交互的会话中，我与 AI 共同讨论架构设计、技术选型、业务逻辑和工程实现。我们不断提出方案、质疑、修改、推翻，再重新达成共识。不同的议题相互交织，已经确定的设计也可能因为后续讨论而发生变化。</p>
 <p>最初，我采用了一种简单的方法。每当一项设计得到确认，我就回复「采纳」，并要求 AI 将其归档到设计文档中。</p>
@@ -22,6 +27,7 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p>渐渐地，我发现自己对每一个正在讨论的细节都十分熟悉，却越来越难以完整地描述整个项目。</p>
 <p>于是，我开始思考一个问题。</p>
 <p><strong>既然代码可以有 diff，为什么会话不能有 diff？</strong></p>
+</details>
 <h2 id="认识-alog">认识 Alog</h2>
 <p>Alog 是一个运行在 AI 编程环境中的异步代理。<a href="Codex.md">安装 Alog</a> 后，在 Codex 会话中输入 <code>@alog</code>，从抽屉里选中一个模型，按下 Tab，就能看到这个模型支持的思考强度。选择合适的强度，单独发送这一选项，即可授权并开启当前会话的追踪。</p>
 <p>如果你使用的是 <a href="dsh.md">dsh Desktop</a>，同样可以输入 <code>@alog</code> 或 <code>/alog</code>，选择模型和思考强度。确认后，Alog 会补录已有的对话，开启追踪并打开右侧栏。想再看时，输入 <code>/alogview</code>。</p>

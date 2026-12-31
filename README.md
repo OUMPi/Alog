@@ -2,16 +2,21 @@
 <p align="center" lang="en">You have a <strong>Vlog</strong> for your videos,<br>
 a <strong>Plog</strong> for your photos.<br>
 How about <strong>Alog for your AI chats</strong>?</p>
-<p align="center" lang="en"><em>Log what you accept and decline.</em></p>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#introducing-alog">How it works</a></p>
-<p>Models forget. So do we. As models get better and faster at writing and revising code, our ability to understand a project, track its changes, and keep it all in view may become the next bottleneck.</p>
-<p>When you’re vibe coding, it’s easy to <strong>lose sight of the big picture</strong>.</p>
-<p>Alog organizes your conversations with AI by topic, updating each topic as the discussion evolves.</p>
-<p>Over time, the decisions in <strong>ACCEPTED</strong> form a living blueprint of your project. <strong>DECLINED</strong> tells the story of how you got there.</p>
-<p align="center"><strong>Code has diffs. Conversations should too.</strong></p>
+<p>A few days ago, my AI assistant and I were sketching out the architecture of a multi-agent system.</p>
+<p>At first, I could walk myself through the whole system from memory.</p>
+<p>As we talked, the design went through a few revisions. The next time I tried to explain it from the beginning, I found myself scrolling back through the chat as I went.</p>
+<p>It’s a curious thing about building with AI. <strong>The details get clearer and clearer, and the big picture slowly slips out of view.</strong></p>
+<p>So I made myself a little secretary.</p>
+<p>We talk about architecture, design, and code. We go off on tangents. Dozens of messages later, we change our minds about something we settled yesterday. All the while, Alog sits quietly in the sidebar, piecing together the threads of each discussion.</p>
+<p>Little by little, the decisions in <strong>ACCEPTED</strong> become the blueprint for the whole project.</p>
+<p>The ideas we carefully weighed and eventually set aside live on in <strong>DECLINED</strong>. Together, they tell the story of how we got here.</p>
+<p align="center"><strong>Code has diffs. Why shouldn’t conversations?</strong></p>
+<p align="center" lang="en"><strong>Let the conversation wander. Keep the whole project in sight. ——Alog</strong></p>
 <p><img src="assets/decision-replay.gif" alt="Watch what happens when the photo browser switches from a grid to a list." width="100%"></p>
 <p><em>Offline replay with a sample conversation, preset classifications and summaries.</em></p>
-<h2 id="why-log-alog">Why Alog?</h2>
+<details>
+<summary id="why-log-alog"><strong>Why Alog?</strong></summary>
 <p>I first ran into this problem while designing an AI agent.</p>
 <p>In a single conversation spanning several days and hundreds of exchanges, I worked with AI on architecture, technology choices, business logic, and implementation details. We proposed ideas, questioned them, revised them, and sometimes started over. Topics overlapped. A decision we thought we’d settled could change dozens of messages later.</p>
 <p>At first, whenever we settled on a design, I’d type “Accepted” and ask the AI to add it to the design document.</p>
@@ -21,6 +26,7 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p>I knew the details of whatever we were discussing, yet I found it harder and harder to describe the project as a whole.</p>
 <p>That got me thinking.</p>
 <p><strong>If code can have diffs, why can’t conversations?</strong></p>
+</details>
 <h2 id="introducing-alog">Introducing Alog</h2>
 <p>Alog is an asynchronous agent that runs alongside your AI coding assistant. After <a href="Codex.md">installing Alog</a>, type <code>@alog</code> in your Codex conversation. Choose a model from the menu and press Tab to see the reasoning levels it supports. Send your choice on its own to authorize tracking for this conversation.</p>
 <p>In <a href="dsh.md">dsh Desktop</a>, type <code>@alog</code> or <code>/alog</code> and choose a model and reasoning level. Once you confirm, Alog catches up on your conversation, starts tracking and opens the sidebar. Type <code>/alogview</code> to open it again.</p>
