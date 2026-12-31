@@ -32,11 +32,21 @@ python3 -IB plugins/alog/service.py plugin &&
 codex plugin list --marketplace alog-local --json
 ```
 
-4. 安装程序在 `~/.open-loop-tracker/marketplaces/alog-local` 生成本机市场。确认 Alog、AlogProj 和每个可用模型的会话、项目两条入口均已启用，版本为 `1.1.32`。在 Codex Desktop 的 **设置 → Hooks** 核对 Alog 的五项命令均指向此版本的 `capture.py`，确认来源可信后由本人选择信任。更新后如需重新审查，请再次核对。插件使用本地 MCP 和 Hook，无需另装 Skill。
+4. 安装程序在 `~/.open-loop-tracker/marketplaces/alog-local` 生成本机市场。确认 Alog、AlogProj 和每个可用模型的会话、项目两条入口均已启用，版本为 `1.1.32`。插件使用本地 MCP 和 Hook，无需另装 Skill。
+
+## 在设置中信任 Alog 的 Hook
+
+首次使用 `@alog` 或 `@alogproj` 前，请先完成这一步。
+
+1. 在 Codex Desktop 打开 **设置 → Hooks**，找到 Alog 的五项 Hook。
+2. 核对 `SessionStart`、`UserPromptSubmit`、`Stop`、`Interrupt` 和 `SessionEnd` 的命令，确认每一项都调用当前安装版本的 `capture.py`。
+3. 确认来源后，选择 **信任**。如果升级后 Codex 提示重新审核，请先核对新版本的命令。
+
+**信任 Hook 不会自动开启追踪。** 接下来，你可以选择追踪当前会话或整个项目。
 
 ## 第一次记录
 
-在目标项目打开一个新聊天，输入 `@` 选择 Alog。每条指令单独发送，去掉反引号。若宿主要求确认，请在 120 秒内完成，超时后重新发送。工具代发无法授权。
+在目标项目打开一个新聊天，输入 `@` 选择 Alog。每次只发送一个选项，不要附加句号、反引号或其他文字。若宿主要求确认，请在 120 秒内完成，超时后重新发送。工具代发无法授权。
 
 1. 输入 `@alog`，用方向键移到 Alog · GPT-6.1 Terra 或其他可用模型，按 Tab。核对范围与额度后，选择标有「会话」的 medium，单独发送即授权并开启当前会话。
 2. 让助手提出两种方案。等答复完整出现，再明确说明采纳或否决哪一项以及理由。首次开启前的答复不回填。
@@ -92,6 +102,8 @@ python3 -IB "/插件缓存目录/service.py" unplugin
 ```
 
 ## 常见问题
+
+- **提示「未收到本会话匹配的独立指令」。** 先在 Codex Desktop 的 **设置 → Hooks** 确认 Alog 的五项 Hook 均已受信任。再回到原会话，重新选择并单独发送一个选项。即使只在选项后加一个句号，Alog 也无法识别这条指令。
 
 - **模型列表还没更新。** Alog 控制服务启动时检查 Codex 的 `models_cache.json`，运行期间约每 10 秒检查一次变动。模型增减时同步本机入口，强度在每次查询时读取。新装时若读不到目录，保留两种命令入口。运行中目录缺失或无法解析时，旧模型入口可能暂时可见，无法发起新的授权。请等目录恢复后重新选择。可在 Codex 新聊天里重新打开抽屉。需要手动重试时，用主插件的实际安装路径执行 `python3 -IB "/插件缓存目录/service.py" sync-models`。仅查看候选不会产生模型请求。
 

@@ -28,7 +28,8 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p><strong>If code can have diffs, why can’t conversations?</strong></p>
 </details>
 <h2 id="introducing-alog">Introducing Alog</h2>
-<p>Alog is an asynchronous agent that runs alongside your AI coding assistant. After <a href="Codex.md">installing Alog</a>, type <code>@alog</code> in your Codex conversation. Choose a model from the menu and press Tab to see the reasoning levels it supports. Send your choice on its own to authorize tracking for this conversation.</p>
+<p>Alog is an asynchronous agent that runs alongside your AI coding assistant. After <a href="Codex.md">installing Alog</a>, open <strong>Settings → Hooks</strong> in Codex Desktop. Review Alog’s five hooks and select <strong>Trust</strong> once you’ve confirmed their source.</p>
+<p>In a new chat, type <code>@alog</code>. Choose a model from the menu and press Tab to see the reasoning levels it supports. Send your choice on its own to authorize tracking for this conversation.</p>
 <p>In <a href="dsh.md">dsh Desktop</a>, type <code>@alog</code> or <code>/alog</code> and choose a model and reasoning level. Once you confirm, Alog catches up on your conversation, starts tracking and opens the sidebar. Type <code>/alogview</code> to open it again.</p>
 <p>Keep talking to your AI as usual. There’s no need to tag messages, take notes, or pause the discussion.</p>
 <p><em>Agent-to-agent (A2A) messages are currently supported only in offline examples.</em></p>

@@ -29,7 +29,8 @@
 <p><strong>既然代码可以有 diff，为什么会话不能有 diff？</strong></p>
 </details>
 <h2 id="认识-alog">认识 Alog</h2>
-<p>Alog 是一个运行在 AI 编程环境中的异步代理。<a href="Codex.md">安装 Alog</a> 后，在 Codex 会话中输入 <code>@alog</code>，从抽屉里选中一个模型，按下 Tab，就能看到这个模型支持的思考强度。选择合适的强度，单独发送这一选项，即可授权并开启当前会话的追踪。</p>
+<p>Alog 是一个运行在 AI 编程环境中的异步代理。<a href="Codex.md">安装 Alog</a> 后，先打开 Codex Desktop 的 <strong>设置 → Hooks</strong>，核对 Alog 的五项 Hook，确认来源后选择<strong>信任</strong>。</p>
+<p>在新会话中输入 <code>@alog</code>，从抽屉里选中一个模型，按下 Tab，就能看到这个模型支持的思考强度。选择合适的强度，单独发送这一选项，即可授权并开启当前会话的追踪。</p>
 <p>如果你使用的是 <a href="dsh.md">dsh Desktop</a>，同样可以输入 <code>@alog</code> 或 <code>/alog</code>，选择模型和思考强度。确认后，Alog 会补录已有的对话，开启追踪并打开右侧栏。想再看时，输入 <code>/alogview</code>。</p>
 <p>接下来，你可以像往常一样与 AI 交流，无需额外标记、手动整理或中断讨论。</p>
 <p><em>目前，Agent 之间的消息（A2A）仅用于离线演示。</em></p>
