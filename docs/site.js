@@ -88,3 +88,537 @@ dialog.addEventListener('click', event => {
   if (event.target === dialog || event.target.closest('button')) dialog.close()
 })
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop() })
+
+// Alog alone uses the engraved italic. All coordinates share a baseline at 80.
+// The foot of the A runs into the l; the bowl of g echoes the o.
+;(() => {
+  const glyphs = [
+    [74,'M-3 80V77C3 76 6 72 11 61L35 5L47 0L68 68Q70 76 76 77V80H38V77Q49 76 46 66L43 56H19L16 64C13 73 15 76 26 77V80ZM21 51H41.6L33 22Z'],
+    [34,'M-1 6L26 0V64C26 73 27 76 34 77V80H0V77Q6 76 6 67V19Q6 10 -1 10Z'],
+    [62,'M32 23C50 23 61 33 61 51C61 69 49 81.5 30 81.5C12 81.5 1 71 1 53C1 35 13 23 32 23ZM32 26.5C24 26.5 22 37 22 52C22 67 24 78 30 78C38 78 40 67 40 52C40 37 38 26.5 32 26.5Z'],
+    [59,'M37 28L58 22V72C58 94 44 104 23 104C5 104 -6 97 -3 88C-1 81 8 79 13 84C19 90 11 100 24 100C34 100 37 90 37 77V69Q31 77 22 77C9 77 1 68 1 51C1 33 12 23 25 23Q33 23 37 28ZM37 35Q35 29 31 29C24 29 22 40 22 51C22 62 24 70 30 70Q35 70 37 63Z']
+  ]
+  function imprint() {
+    const span=document.createElement('span')
+    span.className='imprint'
+    span.innerHTML='<span class="word-name">Alog</span>'+glyphs.map(([width,d])=>
+      `<span class="glyph" style="width:${width/104}em"><span><svg aria-hidden="true" viewBox="0 0 ${width} 104"><path fill="currentColor" fill-rule="evenodd" transform="matrix(1 0 -.191 1 15.28 0)" d="${d}"/></svg></span></span>`
+    ).join('')
+    return span
+  }
+  // Match the weight of Latin text embedded in Songti headlines to Vlog and Plog.
+  for (const heading of document.querySelectorAll(':is(h1,h2,h3):lang(zh-CN)')) {
+    for (const text of [...heading.childNodes]) {
+      if (text.nodeType!==Node.TEXT_NODE || !/\b(?:AI|diff)\b/.test(text.data)) continue
+      text.replaceWith(...text.data.split(/\b(AI|diff)\b/).map(part=>{
+        if(part!=='AI'&&part!=='diff')return part
+        const roman=document.createElement('span')
+        roman.className='roman'
+        roman.textContent=part
+        return roman
+      }))
+    }
+  }
+  for (const el of document.querySelectorAll('.pitch h1 em,.logo')) {
+    if(el.lastChild?.textContent==='Alog') el.lastChild.replaceWith(imprint())
+  }
+})()
+
+/* Interruptible entrance. The real headline determines the landing point. */
+;(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  const ease = 'cubic-bezier(.76,0,.18,1)'
+  const settle = 'cubic-bezier(.16,1,.28,1)'
+  const move = (x,y,k=1) => `translate3d(${x}px,${y}px,0) scale(${k})`
+  let playing = false
+
+  function enter() {
+    if (playing || scrollY > 1 || reduce.matches || !Element.prototype.animate) return
+    const title = [...document.querySelectorAll('.hero h1 em')].find(el => el.getClientRects().length)
+    if (!title || title.textContent !== 'Alog') return
+    const hero = title.closest('.hero')
+    const end = title.querySelector('.imprint').getBoundingClientRect()
+    if (end.bottom > innerHeight || end.top < 0) return
+
+    const scene = document.createElement('div')
+    scene.className = 'alog-intro'
+    scene.setAttribute('aria-hidden','true')
+    const listeners = new AbortController()
+    const animations = []
+    let deadline
+    function close() {
+      listeners.abort()
+      clearTimeout(deadline)
+      scene.remove()
+      animations.forEach(anim => anim.cancel())
+      playing = false
+    }
+    const animate = (node,frames,start,duration,easing='linear') => {
+      const anim = node.animate(frames,{delay:start,duration,easing,fill:'both'})
+      animations.push(anim)
+      return anim
+    }
+
+    playing = true
+    try {
+      document.body.append(scene)
+      const w = scene.clientWidth, h = scene.clientHeight
+      const middle = w / 2, cy = h / 2
+      const r = Math.min(w,h) * .103
+      const join = middle - r*.42
+      const gap = Math.max(3, r * .085)
+      const notch = `V${cy-r} h${r*.18} a${r},${r} 0 0 1 0,${2*r} H${join} V${h}`
+      const wordSize = Math.min(w*.321, h*.68)
+      const word = '<div class="word">'+[...title.querySelectorAll('.glyph')].map(g=>g.outerHTML).join('')+'</div>'
+      scene.innerHTML = `
+        <div class="paper"></div>
+        <div class="sheet landing">${word}</div>
+        <div class="sheet curtain">
+          <svg class="pieces" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+            <rect width="100%" height="100%" fill="var(--minus)"/>
+            <path d="M-10 -10 H${join} ${notch} v10 H-10Z" fill="var(--plus)"
+              stroke="var(--paper)" stroke-width="${gap}" stroke-linejoin="round"/>
+          </svg>
+          <div class="mark positive"></div><div class="mark negative"></div>
+          ${word}
+        </div>`
+      const find = selector => scene.querySelector(selector)
+      const words = scene.querySelectorAll('.word')
+      for (const item of words) item.style.fontSize=wordSize+'px'
+      const letters=[...words[1].children]
+      const boxes=letters.map((el,i)=>{
+        const box=el.getBoundingClientRect()
+        return {x:box.left+box.width/2,y:wordSize*[.39,.39,.50,.60][i]}
+      })
+      const x=middle-words[1].getBoundingClientRect().width/2
+      const y=cy-wordSize/2
+      const from = move(x,y)
+      const ratio = end.width / words[1].getBoundingClientRect().width
+      const to = move(end.left,end.top+(end.height-wordSize*ratio)/2,ratio)
+      const mint = 'var(--plus)', rose = 'var(--minus)', ink = 'var(--night)'
+      // Four beats: rise, draw back and assemble, hold the reversed word, then land.
+      const flip=1780, lift=2190, fly=975, finish=3650
+      const reverse = (node,color) => animate(node,[{color:ink},{color}],flip,1)
+      const portrait = w < h*.85
+      const spread = portrait ? [[.228,.207],[.284,.776],[.707,.218],[.767,.772]]
+                              : [[.164,.234],[.311,.746],[.681,.219],[.836,.744]]
+      const size = Math.min(w*.414,h*.438)/wordSize
+      const recoil='cubic-bezier(.24,.75,.27,1)'
+      const gather='cubic-bezier(.71,.015,.16,1)'
+      const tilt=[-7,6,-6,7]
+      for (const [i,letter] of letters.entries()) {
+        const [px,py]=spread[i]
+        const dx=px*w-x-boxes[i].x, dy=py*h-y-boxes[i].y
+        letter.style.transformOrigin=(boxes[i].x-letter.offsetLeft)+'px '+boxes[i].y+'px'
+        const edge=wordSize*(i===3?-.035:.19)
+        letter.style.clipPath=`inset(-20% -55% ${edge}px)`
+        animate(letter.firstElementChild,[
+          {transform:'translateY(128%)',easing:'cubic-bezier(.21,.72,.22,1)'},
+          {transform:'translateY(-3.5%)',offset:.79,easing:recoil},
+          {transform:'translateY(0)'}
+        ],90+i*108,770)
+        const angle=tilt[i]
+        const turn=(x,y,k,angle)=>move(x,y,k)+' rotate('+angle+'deg)'
+        animate(letter,[
+          {transform:turn(dx,dy,size,angle),easing:'ease-in-out'},
+          {transform:turn(dx,dy+(py<.5?-1:1)*h*.012,size*.96,angle*1.45),offset:.24,easing:gather},
+          {transform:turn(0,0,1,0)}
+        ],845+i*26,1040)
+        reverse(letter,i<2?mint:rose)
+      }
+      animate(find('.pieces'),[{opacity:1},{opacity:0}],flip,1)
+      for(const [i,mark] of [...scene.querySelectorAll('.mark')].entries()){
+        const sign=i===0?1:-1
+        const home=move(w*.185*sign,0,1.38)
+        const side=move(-w*.014*sign,0,.96)
+        animate(mark,[
+          {transform:home},
+          {transform:home,offset:.29,easing:ease},
+          {transform:move(w*.125*sign,0,0)+' rotate(90deg)',offset:.445},
+          {transform:move(0,0,0)+' rotate(-80deg)',offset:.625,easing:recoil},
+          {transform:side,offset:.79},
+          {transform:side,offset:.865,easing:ease},
+          {transform:move(-w*.1*sign,0,0)+' rotate(90deg)'}
+        ],0,2450)
+        reverse(mark,i===0?mint:rose)
+      }
+
+      // Expand from the centre before the word contracts into the actual headline.
+      // Two synchronised copies change ink at the edge of the moving sheet.
+      const peak=1.106
+      const open=move(middle+(x-middle)*peak,cy+(y-cy)*peak,peak)
+      for (const item of words) animate(item,[
+        {transform:from,easing:'cubic-bezier(.34,0,.37,1)'},
+        {transform:open,offset:.24,easing:'cubic-bezier(.67,0,.14,1)'},
+        {transform:to}
+      ],lift,fly)
+      animate(find('.curtain'),[
+        {clipPath:'inset(0 0 0% 0)'},{clipPath:'inset(0 0 100% 0)'}
+      ],lift+130,810,ease)
+      animate(find('.paper'),[{opacity:1},{opacity:0}],lift+563,300)
+      const land=lift+fly
+      animate(title,[{opacity:0},{opacity:1}],land,105)
+      animate(find('.landing'),[{opacity:1},{opacity:0}],land+30,90)
+      const reveal=(node,delay,distance)=>animate(node,[
+        {opacity:0,translate:'0 '+distance+'px'},{opacity:1,translate:'0 0'}
+      ],delay,finish-delay,settle)
+      animate(hero.querySelector('.art'),[
+        {opacity:0,translate:'8% 22%',rotate:'8deg',scale:'.82',easing:'cubic-bezier(.18,.72,.23,1)'},
+        {opacity:1,translate:'0 -1.7%',rotate:'-1.3deg',scale:'1.016',offset:.73,easing:recoil},
+        {opacity:1,translate:'0 0',rotate:'0deg',scale:'1'}
+      ],2775,840)
+      reveal(hero.querySelector('.pitch p'),2950,44)
+      reveal(hero.querySelector('.options'),3020,38)
+      reveal(hero.closest('main').previousElementSibling,2920,28)
+      const finished=reveal(hero.querySelector('h1'),3010,23)
+      finished.onfinish=close
+      deadline=setTimeout(close,finish+650)
+      for (const event of ['pointerdown','touchstart','wheel','scroll','keydown','focusin','resize','hashchange','pagehide'])
+        window.addEventListener(event,close,{passive:true,signal:listeners.signal})
+      reduce.addEventListener('change',close,{signal:listeners.signal})
+      document.addEventListener('visibilitychange',close,{signal:listeners.signal})
+    } catch (err) {
+      close()
+      console.warn('Alog intro',err)
+    }
+  }
+
+
+  for (const logo of document.querySelectorAll('header .logo')){
+    logo.title=logo.closest('[lang]').lang==='en'?'Replay intro':'重播进场'
+    logo.addEventListener('click',event=>{
+      if (scrollY>1 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      enter()
+    })
+  }
+  if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') enter()
+})()
+
+;(() => {
+  const calm=matchMedia('(prefers-reduced-motion: reduce)')
+  const wide=matchMedia('(min-width:52.25em) and (min-height:32.001em)')
+  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
+  const sets=[]
+  for (const root of document.querySelectorAll('.edition')) {
+    const q=selector=>root.querySelector(selector)
+    const zh=root.lang!=='en', examples=q('.examples'), hero=q('.hero'), motto=q('.motto')
+    if(zh) {
+      q('.examples h2').firstChild.splitText(3)
+      q('.examples h2').firstChild.after(document.createElement('br'))
+      q('.demo h2').firstChild.splitText(3)
+      q('.demo h2').firstChild.after(document.createElement('br'))
+    }
+    // The two paths and symbols use the original logo geometry.
+    const tile=(view,fill,d,s)=>`<svg class="tile" aria-hidden="true" viewBox="${view}" fill="${fill}"><path d="${d}"/><path d="${s}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></svg>`
+    motto.insertAdjacentHTML('afterbegin',tile('17 23 38 49','#b7e5d1','M20 23 H43 Q46 23 46 26 V42 H48 C52 42 55 45 55 49 C55 53 52 56 48 56 H46 V69 Q46 72 43 72 H20 Q17 72 17 69 V26 Q17 23 20 23 Z','M32.5 39V56M24 47.5H41'))
+    motto.insertAdjacentHTML('beforeend',tile('54 29 29 49','#f5bcc4','M57 29 H80 Q83 29 83 32 V75 Q83 78 80 78 H57 Q54 78 54 75 V61 C59 59 62 55 62 49 C62 43 59 39 54 37 V32 Q54 29 57 29 Z','M66.5 51H76.75'))
+    const title=q('.examples h2')
+    const body=document.createElement('span')
+    body.className='scene-heading'
+    body.append(...title.childNodes)
+    title.append(body)
+    title.insertAdjacentHTML('beforeend',`<i class="thread" aria-hidden="true"><svg viewBox="0 0 400 86" fill="none" overflow="visible"><path d="M0 40C78 85 152 8 135 12S135 102 237 53S317 22 394 37" stroke="#fcfaf45c" stroke-width="1.4" stroke-dasharray="3 6" stroke-linecap="round"/><path class="spark" fill="#f6bec4" d="M0 -13Q1 -1 11 0Q1 1 0 13Q-1 1 -11 0Q-1 -1 0 -13Z"/></svg></i>`)
+    const sections=[hero,examples,q('.story'),q('.demo'),motto,q('.install')]
+    const rows=[...examples.querySelectorAll('li')].map(li=>({li,art:li.querySelector('svg'),number:li.querySelector('.scene-index'),text:li.querySelector('h3')}))
+    const trace=q('.thread path')
+    sets.push({root,sections,rows,trace,spark:q('.spark'),length:trace.getTotalLength(),
+      paragraphs:[...root.querySelectorAll('.story .prose p')],
+      head:body,art:q('.hero .art'),pitch:q('.pitch'),storyHead:q('.story > div'),storyArt:q('.story img'),
+      demo:q('.demo .wrap'),tiles:motto.querySelectorAll('.tile'),saying:q('.motto .wrap'),install:q('.install .section-title')})
+  }
+
+  // Subtract the actual pinned title, including wrapping after text-size or language changes.
+  function measureHead(heading){
+    const pinned=matchMedia('(max-width:52.249em) and (min-height:38.125em)').matches
+    const height=heading.offsetHeight
+    heading.parentElement.style.setProperty('--pinned',height+'px')
+    heading.parentElement.classList.toggle('read-through',pinned&&height>innerHeight*.44)
+  }
+  const observer=new ResizeObserver(entries=>{
+    for(const item of entries) if(item.target.offsetWidth)measureHead(item.target)
+    nudge()
+  })
+  for (const {head} of sets)observer.observe(head.parentElement)
+  // Art follows the real viewport through a damped spring. Prose stays on the page.
+  let page,raf=0,last=0,y=scrollY,displacement=0,speed=0,goal=0,time=0,glide=0
+  function nudge(){ if(!raf)raf=requestAnimationFrame(paint) }
+  function switchPage(){
+    page=sets.find(s=>!s.root.hidden)
+    if(page)measureHead(page.head.parentElement)
+    displacement=speed=0
+    y=scrollY
+    nudge()
+  }
+  const pose=(el,dy,deg=0,k=1,dx=0)=>{
+    const s=`translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) rotate(${deg.toFixed(2)}deg) scale(${k.toFixed(4)})`
+    if(el._pose!==s){el._pose=s;el.style.transform=s}
+  }
+  // Crossfade adjacent paragraphs as their gap crosses the viewport centre.
+  // Use the same position in either direction, with no change to the text metrics.
+  function focusStory(rect,h) {
+    if(rect.bottom<0 || rect.top>=h)return
+    const {paragraphs}=page
+    const boxes=paragraphs.map(p=>p.getBoundingClientRect())
+    const line=h/2, radius=clamp(h*.03,16,26)
+    let remaining=1
+    for(const [i,box] of boxes.entries()){
+      const next=boxes[i+1]
+      const boundary=next?(box.bottom+next.top)/2:Infinity
+      const k=clamp(.5+(line-boundary)/(2*radius))
+      const passed=k*k*(3-2*k)
+      const amount=Math.round(100*(remaining-passed))+'%'
+      remaining=passed
+      if(paragraphs[i].style.getPropertyValue('--focus')!==amount)
+        paragraphs[i].style.setProperty('--focus',amount)
+    }
+  }
+  function paint(t) {
+    raf=0
+    const dt=clamp((t-last)/1000,.001,.035)
+    last=t
+    if(!page)return
+    const {sections,rows,trace,length,spark,head,art,pitch,storyHead,storyArt,demo,tiles,saying,install}=page
+    const h=innerHeight
+    const rects=sections.map(el=>el.getBoundingClientRect())
+    const boxes=rows.map(({li})=>li.getBoundingClientRect())
+    const inset=sceneInset()
+    const top=scrollY
+    displacement=clamp(displacement+top-y,-155,155)
+    y=top
+    if(calm.matches){
+      for(const e of page.root.querySelectorAll('[style]')){
+        if(e._pose){e.style.removeProperty('transform');delete e._pose}
+      }
+      spark.setAttribute('transform','translate(0 40)')
+      return
+    }
+    focusStory(rects[2],h)
+    // Analytic underdamped spring, independent of screen refresh rate.
+    const drag=14, frequency=8.5
+    const c=Math.cos(frequency*dt),s=Math.sin(frequency*dt),decay=Math.exp(-drag*dt)
+    const a=(speed+drag*displacement)/frequency
+    speed=decay*(c*speed-s*(frequency*displacement+drag*a))
+    displacement=decay*(c*displacement+s*a)
+    if(Math.abs(displacement)+Math.abs(speed)*.03>.09)nudge()
+    else displacement=speed=0
+    const v=displacement
+    const progress=clamp(-rects[1].top/Math.max(1,rects[1].height-h))
+    const pos=trace.getPointAtLength(length*progress)
+    spark.setAttribute('transform',`translate(${pos.x} ${pos.y}) rotate(${progress*180})`)
+    const exit=clamp(top/h)
+    // Keep the pitch and its real landing point stationary during the opening.
+    if (!document.querySelector('.alog-intro') && rects[0].bottom>-h){
+      pose(art,exit*h*.18+v*.27,exit*7+v*.029,1-exit*.11)
+      pose(pitch,exit*h*.057,0,1-exit*.042)
+    }
+    const show=(rect)=>clamp((rect.top-h*.25)/(h*.68))
+    const isWide=wide.matches
+    pose(head,show(rects[1])*(isWide?92:20)+v*.044)
+    for(const [i,row] of rows.entries()){
+      const rect=boxes[i]
+      // Anchor the pose to the same leading edge as the scroll destination.
+      const lead=i===0?rects[1].top:rect.top-inset
+      const offset=lead>=0?lead:Math.min(0,Math.max(lead,rect.bottom-h))
+      const p=Math.abs(offset)<1?0:clamp(offset/h,-1,1)
+      const sign=i%2?1:-1
+      const sweep=Math.sin(p*1.52)
+      const band=isWide?1:.68
+      // Swing out above the copy so the illustration never lands on a headline.
+      const shift=-Math.min(h*.105,(Math.abs(sweep)*58+Math.abs(v)*.18)*band)
+      pose(row.art,shift,sign*(sweep*24+v*.068),1-.31*sweep*sweep,sweep*band*56)
+      pose(row.number,sweep*21+v*.045,0,1-.19*sweep*sweep,-sweep*band*18)
+      pose(row.text,p*14)
+    }
+    pose(storyHead,show(rects[2])*75)
+    pose(storyArt,v*.17,v*.10)
+    const entry=show(rects[3])
+    pose(demo,entry*62,0,1-entry*.114)
+    const phase=clamp((rects[4].top+rects[4].height/2-h/2)/h,-1,1)
+    for(const [i,node] of [...tiles].entries()){
+      const sign=i===0?-1:1
+      pose(node,sign*phase*102+v*.27,phase*sign*37+v*.063,1,sign*Math.abs(phase)*innerWidth*.37)
+    }
+    pose(saying,phase*60,0,1-.23*phase*phase)
+    pose(install,show(rects[5])*78)
+  }
+  function sceneInset(){
+    const title=page.head.parentElement
+    return !wide.matches && getComputedStyle(title).position==='sticky'?title.offsetHeight:0
+  }
+  const pageTop=node=>node.getBoundingClientRect().top+scrollY
+  // Share the actual row edges between page keys, wheel and touch. A tall
+  // scene has a free reading range before its trailing edge can snap away.
+  function sceneEdges(){
+    const {sections,rows}=page
+    const inset=sceneInset()
+    return [pageTop(sections[1]),...rows.slice(1).map(({li})=>pageTop(li)-inset),pageTop(sections[2])]
+  }
+  function stops(){
+    const end=document.documentElement.scrollHeight-innerHeight
+    return [0,...sceneEdges(),...page.sections.slice(3).map(pageTop),end].map(t=>Math.min(end,t))
+  }
+  function landing(from,to){
+    const edges=sceneEdges(), start=edges[0], end=edges.at(-1)
+    const h=innerHeight
+    if(to<start){
+      if(from<start-2)return start-to<Math.min(h*.38,Math.abs(to-from))?start:null
+      if(start>h+2)return null
+      return start-to<Math.min(80,h*.14)?start:0
+    }
+    if(to>end)return null
+    const i=edges.findIndex(edge=>edge>=to)
+    if(i===0)return start
+    const upper=edges[i], lower=edges[i-1]
+    const inset=i===edges.length-1?0:sceneInset()
+    const free=lower+Math.max(0,upper-lower+inset-h)
+    if(to<free-1)return null
+    // A deliberate short swipe advances one scene. A stray delta returns
+    // to the current one. Long flings can cross several scenes naturally.
+    const threshold=Math.min(80,(upper-free)*.15)
+    if(from>=lower-3 && from<=free+3)return to-free>=threshold?upper:free
+    if(Math.abs(from-upper)<3)return upper-to>=threshold?free:upper
+    return to-free<(upper-free)/2?free:upper
+  }
+  let wheelFrame=0, target=0, previous=0, tau=0, impulse=0, idle=0, origin=0
+  let nativeOrigin=null, touching=false, release=0
+  function stopWheel(){
+    cancelAnimationFrame(wheelFrame)
+    wheelFrame=0
+    clearTimeout(idle)
+    idle=0
+  }
+  function cancel(){
+    stopWheel()
+    cancelAnimationFrame(glide)
+    glide=0
+    nativeOrigin=null
+    clearTimeout(release)
+  }
+  function settleScene(from,to){
+    const spot=landing(from,to)
+    if(spot===null || calm.matches)return
+    const speed=wheelFrame?(target-scrollY)/tau:0
+    if(Math.abs(spot-scrollY)<.75){stopWheel();return}
+    go(spot,speed)
+  }
+  function coast(t) {
+    const dt=clamp(t-previous,1,42)
+    previous=t
+    const diff=target-scrollY
+    // Retain the full wheel distance, with a heavier onset and a short braking tail.
+    const brake=clamp((t-impulse-55)/145)
+    const advance=diff*(1-Math.exp(-dt/(tau*(1-.4*brake))))
+    const next=Math.abs(diff)<1.2 ? target : scrollY+Math.sign(diff)*Math.max(1,Math.abs(advance))
+    const before=scrollY
+    scrollTo({top:Math.round(next),behavior:'instant'})
+    if(Math.abs(scrollY-before)<.01){wheelFrame=0;return}
+    wheelFrame=Math.abs(target-scrollY)>.75 && Math.abs(diff)>1.2 ? requestAnimationFrame(coast) : 0
+  }
+  // Touch stays native, including momentum. Only settle after the finger
+  // and the browser have stopped. Never turn an anchor jump into a swipe.
+  function finishNative(){
+    if(touching||nativeOrigin===null)return
+    clearTimeout(release)
+    const from=nativeOrigin
+    nativeOrigin=null
+    if(Math.abs(scrollY-from)>1)settleScene(from,scrollY)
+  }
+  function watchRelease(){
+    if(touching||nativeOrigin===null)return
+    clearTimeout(release)
+    release=setTimeout(finishNative,115)
+  }
+  const blocked=e=>calm.matches || document.querySelector('dialog[open]') ||
+    e.target.closest?.('textarea,select,[contenteditable],[data-native-scroll]')
+  window.addEventListener('touchstart',e=>{
+    cancel()
+    touching=true
+    if(e.touches.length===1 && !blocked(e))nativeOrigin=scrollY
+  },{passive:true})
+  window.addEventListener('touchend',e=>{
+    touching=e.touches.length>0
+    watchRelease()
+  },{passive:true})
+  window.addEventListener('touchcancel',()=>{touching=false;cancel()},{passive:true})
+  function wheel(e){
+    if(blocked(e)||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||
+       !e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)){
+      cancel()
+      return
+    }
+    const step=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
+    const limit=document.documentElement.scrollHeight-innerHeight
+    if((scrollY<=0&&step<0)||(scrollY>=limit&&step>0)){cancel();return}
+    if(!e.cancelable){
+      if(nativeOrigin===null){
+        cancel()
+        nativeOrigin=scrollY
+      }
+      watchRelease()
+      return
+    }
+    e.preventDefault()
+    if(nativeOrigin!==null)cancel()
+    cancelAnimationFrame(glide)
+    glide=0
+    if(!idle || (target-scrollY)*step<0) {
+      target=scrollY
+      origin=scrollY
+    }
+    if(!wheelFrame)previous=performance.now()-10
+    target=clamp(target+step,0,limit)
+    impulse=performance.now()
+    tau=Math.abs(step)>=60?150:82
+    if(!wheelFrame)wheelFrame=requestAnimationFrame(coast)
+    clearTimeout(idle)
+    idle=setTimeout(()=>{
+      idle=0
+      settleScene(origin,target)
+    },105)
+  }
+  window.addEventListener('wheel',wheel,{passive:false})
+  function go(dest,velocity){
+    cancel()
+    const start=scrollY
+    goal=dest
+    if(calm.matches){scrollTo({top:dest,behavior:'instant'});return}
+    time=performance.now()
+    // A critically damped spring keeps the release velocity, then approaches
+    // the destination without bouncing past it. Page keys keep their own pace.
+    const rate=.012
+    const incoming=clamp((velocity||0)/(dest-start),0,rate)
+    const frame=t=>{
+      const elapsed=Math.max(0,t-time)
+      const f=clamp(elapsed/910)
+      const k=velocity===undefined?f*f*f*(10+f*(-15+6*f)):
+        f===1?1:1-(1+(rate-incoming)*elapsed)*Math.exp(-rate*elapsed)
+      scrollTo({top:start+(dest-start)*k,behavior:'instant'})
+      if(f<1)glide=requestAnimationFrame(frame)
+      else glide=0
+    }
+    glide=requestAnimationFrame(frame)
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||document.querySelector('dialog[open]')||e.target.isContentEditable)return
+    if(!['PageUp','PageDown'].includes(e.key)){cancel();return}
+    const sign=e.key==='PageDown'?1:-1
+    const here=glide?goal:scrollY
+    const list=stops()
+    const next=(sign>0?list:list.reverse()).find(n=>(n-here)*sign>2)
+    if(next===undefined)return
+    e.preventDefault()
+    go(Math.abs(next-here)>innerHeight*1.04?here+sign*innerHeight*.85:next)
+  })
+  for(const name of ['pointerdown','hashchange','pagehide'])window.addEventListener(name,cancel,{passive:true})
+  window.addEventListener('scroll',()=>{nudge();watchRelease()},{passive:true})
+  let viewportWidth=innerWidth
+  window.addEventListener('resize',()=>{
+    if(viewportWidth!==innerWidth || nativeOrigin===null)cancel()
+    viewportWidth=innerWidth
+    switchPage()
+  })
+  window.addEventListener('hashchange',switchPage)
+  calm.addEventListener('change',()=>{cancel();switchPage()})
+  switchPage()
+})()
