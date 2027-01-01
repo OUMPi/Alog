@@ -12,9 +12,9 @@ How about <strong>Alog for your AI chats</strong>?</p>
 <p>Little by little, the decisions in <strong>ACCEPTED</strong> become the blueprint for the whole project.</p>
 <p>The ideas we carefully weighed and eventually set aside live on in <strong>DECLINED</strong>. Together, they tell the story of how we got here.</p>
 <p align="center"><strong>Code has diffs. Why shouldn’t conversations?</strong></p>
-<p align="center" lang="en"><strong>Let the conversation wander. Keep the whole project in sight. ——Alog</strong></p>
 <p><img src="assets/decision-replay.gif" alt="Watch what happens when the photo browser switches from a grid to a list." width="100%"></p>
 <p><em>Offline replay with a sample conversation, preset classifications and summaries.</em></p>
+<p align="center" lang="en"><strong>Let the conversation wander. Keep the whole project in sight. ——Alog</strong></p>
 <details>
 <summary id="why-log-alog"><strong>Why Alog?</strong></summary>
 <p>I first ran into this problem while designing an AI agent.</p>
