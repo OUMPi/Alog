@@ -14,14 +14,6 @@ document.addEventListener('keydown', event => {
     menu.focus()
   }
 })
-const language = get('lang')
-const otherPage = language.href
-function localizeLink() {
-  language.href = otherPage + location.hash
-}
-localizeLink()
-window.addEventListener('hashchange', localizeLink)
-
 const frame = get('frame')
 const pattern = frame.getAttribute('src')
 const steps = [...document.querySelectorAll('[data-step]')]
@@ -297,18 +289,18 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
 
 ;(() => {
   const calm=matchMedia('(prefers-reduced-motion: reduce)')
+  const phone=matchMedia('(max-width:45em)')
   const wide=matchMedia('(min-width:52.25em) and (min-height:32.001em)')
+  const desktop=matchMedia('(min-width:52.25em) and (min-height:38.125em)')
+  const mouse=matchMedia('(min-width:52.25em) and (pointer:fine) and (hover:hover)')
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
   const sets=[]
   for (const root of document.querySelectorAll('.edition')) {
     const q=selector=>root.querySelector(selector)
-    const zh=root.lang!=='en', examples=q('.examples'), hero=q('.hero'), motto=q('.motto')
-    if(zh) {
-      q('.examples h2').firstChild.splitText(3)
-      q('.examples h2').firstChild.after(document.createElement('br'))
-      q('.demo h2').firstChild.splitText(3)
-      q('.demo h2').firstChild.after(document.createElement('br'))
-    }
+    const examples=q('.examples'), hero=q('.hero'), motto=q('.motto')
+    const prefix=root.id==='en-top'?'en-':''
+    examples.id=prefix+'cases'
+    motto.id=prefix+'motto'
     // The two paths and symbols use the original logo geometry.
     const tile=(view,fill,d,s)=>`<svg class="tile" aria-hidden="true" viewBox="${view}" fill="${fill}"><path d="${d}"/><path d="${s}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></svg>`
     motto.insertAdjacentHTML('afterbegin',tile('17 23 38 49','#b7e5d1','M20 23 H43 Q46 23 46 26 V42 H48 C52 42 55 45 55 49 C55 53 52 56 48 56 H46 V69 Q46 72 43 72 H20 Q17 72 17 69 V26 Q17 23 20 23 Z','M32.5 39V56M24 47.5H41'))
@@ -320,9 +312,26 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     title.append(body)
     title.insertAdjacentHTML('beforeend',`<i class="thread" aria-hidden="true"><svg viewBox="0 0 400 86" fill="none" overflow="visible"><path d="M0 40C78 85 152 8 135 12S135 102 237 53S317 22 394 37" stroke="#fcfaf45c" stroke-width="1.4" stroke-dasharray="3 6" stroke-linecap="round"/><path class="spark" fill="#f6bec4" d="M0 -13Q1 -1 11 0Q1 1 0 13Q-1 1 -11 0Q-1 -1 0 -13Z"/></svg></i>`)
     const sections=[hero,examples,q('.story'),q('.demo'),motto,q('.install')]
-    const rows=[...examples.querySelectorAll('li')].map(li=>({li,art:li.querySelector('svg'),number:li.querySelector('.scene-index'),text:li.querySelector('h3')}))
+    // Keep section IDs and live controls on the original nodes. The outer
+    // box supplies travel while the section itself stays in view.
+    const tracks=['hero','demo','motto','install'].map(name=>{
+      const panel=q('.'+name)
+      const track=document.createElement('div')
+      track.className='page-track '+name+'-track'
+      panel.before(track)
+      track.append(panel)
+      return {track,panel}
+    })
+    const rows=[...examples.querySelectorAll('li')].map(li=>{
+      const panel=document.createElement('div')
+      panel.className='scene-panel'
+      panel.append(...li.childNodes)
+      li.append(panel)
+      return {li,panel,art:li.querySelector('svg'),number:li.querySelector('.scene-index'),text:li.querySelector('h3')}
+    })
+    examples.classList.add('staged')
     const trace=q('.thread path')
-    sets.push({root,sections,rows,trace,spark:q('.spark'),length:trace.getTotalLength(),
+    sets.push({root,sections,tracks,rows,trace,spark:q('.spark'),length:trace.getTotalLength(),prose:q('.prose'),
       paragraphs:[...root.querySelectorAll('.story .prose p')],
       head:body,art:q('.hero .art'),pitch:q('.pitch'),storyHead:q('.story > div'),storyArt:q('.story img'),
       demo:q('.demo .wrap'),tiles:motto.querySelectorAll('.tile'),saying:q('.motto .wrap'),install:q('.install .section-title')})
@@ -335,17 +344,59 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     heading.parentElement.style.setProperty('--pinned',height+'px')
     heading.parentElement.classList.toggle('read-through',pinned&&height>innerHeight*.44)
   }
+  function measureStory(heading){
+    const story=heading.parentElement
+    if(!phone.matches||!heading.offsetWidth){
+      story.classList.remove('pinned')
+      return
+    }
+    const prose=heading.nextElementSibling
+    const title=heading.getBoundingClientRect().height
+    const last=prose.lastElementChild.getBoundingClientRect().height
+    story.style.setProperty('--story-heading',title+'px')
+    story.style.setProperty('--story-last',last+'px')
+    // If the title or final paragraph is too tall, keep every line reachable.
+    const pin=title<innerHeight*.44 && title+last+32<=innerHeight
+    story.classList.toggle('pinned',pin)
+    if(pin)story.style.setProperty('--story-body',prose.getBoundingClientRect().height+'px')
+  }
+  // A tall translation or larger type must scroll through without a pause.
+  function measurePanel(panel){
+    const track=panel.parentElement
+    const room=track.classList.contains('page-track')?innerHeight:parseFloat(getComputedStyle(panel).minHeight)
+    track.classList.toggle('fits',panel.offsetHeight>0 && panel.offsetHeight<=room+1)
+  }
   const observer=new ResizeObserver(entries=>{
-    for(const item of entries) if(item.target.offsetWidth)measureHead(item.target)
+    const stories=new Set()
+    for(const {target} of entries){
+      const story=target.closest('.story')
+      if(story)stories.add(story)
+      else if(target.matches('h2')){
+        if(target.offsetWidth)measureHead(target)
+      }else measurePanel(target)
+    }
+    for(const story of stories)measureStory(story.firstElementChild)
     nudge()
   })
-  for (const {head} of sets)observer.observe(head.parentElement)
+  for (const {root,head,storyHead,prose,rows,tracks} of sets){
+    // The bilingual preview reveals the target language before following its fragment.
+    root.addEventListener('editionchange',switchPage)
+    observer.observe(head.parentElement)
+    observer.observe(storyHead)
+    observer.observe(prose)
+    observer.observe(prose.lastElementChild)
+    for(const {panel} of [...rows,...tracks])observer.observe(panel)
+  }
   // Art follows the real viewport through a damped spring. Prose stays on the page.
   let page,raf=0,last=0,y=scrollY,displacement=0,speed=0,goal=0,time=0,glide=0
   function nudge(){ if(!raf)raf=requestAnimationFrame(paint) }
   function switchPage(){
     page=sets.find(s=>!s.root.hidden)
-    if(page)measureHead(page.head.parentElement)
+    if(page){
+      measureHead(page.head.parentElement)
+      measureStory(page.storyHead)
+      for(const {panel} of [...page.rows,...page.tracks])measurePanel(panel)
+    }
     displacement=speed=0
     y=scrollY
     nudge()
@@ -354,13 +405,22 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     const s=`translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) rotate(${deg.toFixed(2)}deg) scale(${k.toFixed(4)})`
     if(el._pose!==s){el._pose=s;el.style.transform=s}
   }
-  // Crossfade adjacent paragraphs as their gap crosses the viewport centre.
-  // Use the same position in either direction, with no change to the text metrics.
+  // Measure the moving text rather than counting the hold as reading time.
   function focusStory(rect,h) {
     if(rect.bottom<0 || rect.top>=h)return
-    const {paragraphs}=page
+    const {paragraphs,prose,storyHead}=page
+    const pinned=phone.matches && prose.parentElement.classList.contains('pinned')
+    const reading=pinned?prose.getBoundingClientRect():rect
+    const progress=clamp(-reading.top/Math.max(1,reading.height-h))
+    if(desktop.matches){
+      const value=progress.toFixed(6)
+      if(prose.style.getPropertyValue('--read-progress')!==value)
+        prose.style.setProperty('--read-progress',value)
+    }
     const boxes=paragraphs.map(p=>p.getBoundingClientRect())
-    const line=h/2, radius=clamp(h*.03,16,26)
+    const centre=(h+(pinned?storyHead.offsetHeight:0))/2
+    const lift=phone.matches?Math.max(0,centre-(boxes[0].top-reading.top)):0
+    const line=centre-lift*(1-progress), radius=clamp(h*.03,16,26)
     let remaining=1
     for(const [i,box] of boxes.entries()){
       const next=boxes[i+1]
@@ -381,8 +441,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     const {sections,rows,trace,length,spark,head,art,pitch,storyHead,storyArt,demo,tiles,saying,install}=page
     const h=innerHeight
     const rects=sections.map(el=>el.getBoundingClientRect())
-    const boxes=rows.map(({li})=>li.getBoundingClientRect())
-    const inset=sceneInset()
+    const mottoTrack=sections[4].parentElement.getBoundingClientRect()
+    const resting=desktop.matches
+    const movement=rect=>clamp(Math.abs(rect.top)/(h*.18))
+    const inScenes=rects[1].top<h && rects[1].bottom>0
+    const rowMotion=resting&&inScenes?rows.map(({panel})=>movement(panel.getBoundingClientRect())):null
     const top=scrollY
     displacement=clamp(displacement+top-y,-155,155)
     y=top
@@ -406,38 +469,59 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     const progress=clamp(-rects[1].top/Math.max(1,rects[1].height-h))
     const pos=trace.getPointAtLength(length*progress)
     spark.setAttribute('transform',`translate(${pos.x} ${pos.y}) rotate(${progress*180})`)
-    const exit=clamp(top/h)
+    const exit=clamp((resting?-rects[0].top:top)/h)
     // Keep the pitch and its real landing point stationary during the opening.
     if (!document.querySelector('.alog-intro') && rects[0].bottom>-h){
-      pose(art,exit*h*.18+v*.27,exit*7+v*.029,1-exit*.11)
+      const drift=resting?v*movement(rects[0]):v
+      pose(art,exit*h*.18+drift*.27,exit*7+drift*.029,1-exit*.11)
       pose(pitch,exit*h*.057,0,1-exit*.042)
     }
     const show=(rect)=>clamp((rect.top-h*.25)/(h*.68))
     const isWide=wide.matches
-    pose(head,show(rects[1])*(isWide?92:20)+v*.044)
+    const headingDrift=resting?clamp(Math.max(rects[1].top,h-rects[1].bottom)/(h*.18)):1
+    pose(head,isWide?show(rects[1])*92+v*.044*headingDrift:0)
+    // Phone panels travel with native scrolling. Only the star traces progress.
+    const sway=phone.matches?0:clamp(v/110,-1,1)
+    const band=isWide?1:.56
     for(const [i,row] of rows.entries()){
-      const rect=boxes[i]
-      // Anchor the pose to the same leading edge as the scroll destination.
-      const lead=i===0?rects[1].top:rect.top-inset
-      const offset=lead>=0?lead:Math.min(0,Math.max(lead,rect.bottom-h))
-      const p=Math.abs(offset)<1?0:clamp(offset/h,-1,1)
+      const swing=sway*(rowMotion?rowMotion[i]:1)
+      const amount=Math.abs(swing)
       const sign=i%2?1:-1
-      const sweep=Math.sin(p*1.52)
-      const band=isWide?1:.68
-      // Swing out above the copy so the illustration never lands on a headline.
-      const shift=-Math.min(h*.105,(Math.abs(sweep)*58+Math.abs(v)*.18)*band)
-      pose(row.art,shift,sign*(sweep*24+v*.068),1-.31*sweep*sweep,sweep*band*56)
-      pose(row.number,sweep*21+v*.045,0,1-.19*sweep*sweep,-sweep*band*18)
-      pose(row.text,p*14)
+      pose(row.art,-amount*band*42,sign*swing*band*22,1-amount*band*.15,swing*band*25)
+      if(isWide){
+        pose(row.number,swing*14,0,1-amount*.1,-swing*12)
+        pose(row.text,swing*7)
+      }else{
+        pose(row.number,0)
+        pose(row.text,0)
+      }
     }
-    pose(storyHead,show(rects[2])*75)
+    const entryRoom=phone.matches?clamp((h/2-storyHead.offsetHeight)/4,0,37.5):75
+    pose(storyHead,show(rects[2])*entryRoom)
     pose(storyArt,v*.17,v*.10)
     const entry=show(rects[3])
     pose(demo,entry*62,0,1-entry*.114)
     const phase=clamp((rects[4].top+rects[4].height/2-h/2)/h,-1,1)
-    for(const [i,node] of [...tiles].entries()){
+    // Hold at full size for 60% of the pause. The last 40% keeps the
+    // original 20svh / 36svh exit while the quote is still pinned.
+    const still=(mottoTrack.height-rects[4].height)*.6
+    const trackPhase=(mottoTrack.top+still+(rects[4].height-h)/2)/h
+    const tilePhase=mottoTrack.height ? clamp(Math.min(phase,trackPhase),-1,1) : phase
+    const distance=Math.abs(tilePhase)
+    const travel=distance*distance*(3-2*distance)
+    const reach=Math.min(innerWidth*.37,h*.3)
+    // Ease the upper piece off the sticky edge as scrolling resumes.
+    const leaving=Math.max(0,-phase)
+    const release=h*leaving/(1+18*leaving)
+    for(const [i,node] of tiles.entries()){
       const sign=i===0?-1:1
-      pose(node,sign*phase*102+v*.27,phase*sign*37+v*.063,1,sign*Math.abs(phase)*innerWidth*.37)
+      // Only the late-arriving lower piece needs a shorter entrance.
+      // Both pieces shrink together over the full exit.
+      const span=i===1 && tilePhase>0 ? .14 : .6
+      const t=distance/(distance+span*(1-distance))
+      const scale=1-.56*t*t*(3-2*t)
+      const dy=sign*travel*102+(i===0 ? release : 0)
+      pose(node,dy,Math.sign(tilePhase)*sign*travel*37,scale,sign*travel*reach)
     }
     pose(saying,phase*60,0,1-.23*phase*phase)
     pose(install,show(rects[5])*78)
@@ -447,8 +531,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     return !wide.matches && getComputedStyle(title).position==='sticky'?title.offsetHeight:0
   }
   const pageTop=node=>node.getBoundingClientRect().top+scrollY
-  // Share the actual row edges between page keys, wheel and touch. A tall
-  // scene has a free reading range before its trailing edge can snap away.
+  // Only explicit Page Up / Page Down commands use section boundaries.
   function sceneEdges(){
     const {sections,rows}=page
     const inset=sceneInset()
@@ -456,51 +539,28 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
   }
   function stops(){
     const end=document.documentElement.scrollHeight-innerHeight
-    return [0,...sceneEdges(),...page.sections.slice(3).map(pageTop),end].map(t=>Math.min(end,t))
+    const later=page.tracks.slice(1).map(({track,panel})=>pageTop(track.offsetHeight?track:panel))
+    return [0,...sceneEdges(),...later,end].map(t=>Math.min(end,t))
   }
-  function landing(from,to){
-    const edges=sceneEdges(), start=edges[0], end=edges.at(-1)
-    const h=innerHeight
-    if(to<start){
-      if(from<start-2)return start-to<Math.min(h*.38,Math.abs(to-from))?start:null
-      if(start>h+2)return null
-      return start-to<Math.min(80,h*.14)?start:0
+  // Page Up / Down should still turn one page when a scene has a longer hold.
+  function readingDistance(from,to){
+    const start=Math.min(from,to),end=Math.max(from,to),inset=sceneInset()
+    let distance=end-start
+    function subtractHold(track,panel,offset){
+      if(!track.classList.contains('fits')||!track.offsetHeight)return
+      const top=pageTop(track)-offset
+      const hold=track.offsetHeight-panel.offsetHeight
+      distance-=Math.max(0,Math.min(end,top+hold)-Math.max(start,top))
     }
-    if(to>end)return null
-    const i=edges.findIndex(edge=>edge>=to)
-    if(i===0)return start
-    const upper=edges[i], lower=edges[i-1]
-    const inset=i===edges.length-1?0:sceneInset()
-    const free=lower+Math.max(0,upper-lower+inset-h)
-    if(to<free-1)return null
-    // A deliberate short swipe advances one scene. A stray delta returns
-    // to the current one. Long flings can cross several scenes naturally.
-    const threshold=Math.min(80,(upper-free)*.15)
-    if(from>=lower-3 && from<=free+3)return to-free>=threshold?upper:free
-    if(Math.abs(from-upper)<3)return upper-to>=threshold?free:upper
-    return to-free<(upper-free)/2?free:upper
+    for(const {li,panel} of page.rows)subtractHold(li,panel,inset)
+    for(const {track,panel} of page.tracks)subtractHold(track,panel,0)
+    return distance
   }
-  let wheelFrame=0, target=0, previous=0, tau=0, impulse=0, idle=0, origin=0
-  let nativeOrigin=null, touching=false, release=0
-  function stopWheel(){
-    cancelAnimationFrame(wheelFrame)
-    wheelFrame=0
-    clearTimeout(idle)
-    idle=0
-  }
+  let wheelFrame=0, target=0, previous=0, tau=0, impulse=0
   function cancel(){
-    stopWheel()
+    cancelAnimationFrame(wheelFrame)
     cancelAnimationFrame(glide)
-    glide=0
-    nativeOrigin=null
-    clearTimeout(release)
-  }
-  function settleScene(from,to){
-    const spot=landing(from,to)
-    if(spot===null || calm.matches)return
-    const speed=wheelFrame?(target-scrollY)/tau:0
-    if(Math.abs(spot-scrollY)<.75){stopWheel();return}
-    go(spot,speed)
+    wheelFrame=glide=0
   }
   function coast(t) {
     const dt=clamp(t-previous,1,42)
@@ -515,84 +575,46 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     if(Math.abs(scrollY-before)<.01){wheelFrame=0;return}
     wheelFrame=Math.abs(target-scrollY)>.75 && Math.abs(diff)>1.2 ? requestAnimationFrame(coast) : 0
   }
-  // Touch stays native, including momentum. Only settle after the finger
-  // and the browser have stopped. Never turn an anchor jump into a swipe.
-  function finishNative(){
-    if(touching||nativeOrigin===null)return
-    clearTimeout(release)
-    const from=nativeOrigin
-    nativeOrigin=null
-    if(Math.abs(scrollY-from)>1)settleScene(from,scrollY)
-  }
-  function watchRelease(){
-    if(touching||nativeOrigin===null)return
-    clearTimeout(release)
-    release=setTimeout(finishNative,115)
-  }
-  const blocked=e=>calm.matches || document.querySelector('dialog[open]') ||
-    e.target.closest?.('textarea,select,[contenteditable],[data-native-scroll]')
-  window.addEventListener('touchstart',e=>{
-    cancel()
-    touching=true
-    if(e.touches.length===1 && !blocked(e))nativeOrigin=scrollY
-  },{passive:true})
-  window.addEventListener('touchend',e=>{
-    touching=e.touches.length>0
-    watchRelease()
-  },{passive:true})
-  window.addEventListener('touchcancel',()=>{touching=false;cancel()},{passive:true})
+  // Touch uses the browser's own scrolling and inertia. A desktop wheel
+  // eases only the distance requested, without choosing another destination.
   function wheel(e){
-    if(blocked(e)||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||
-       !e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)){
+    if(calm.matches||!e.cancelable||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||
+       !e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||document.querySelector('dialog[open]')||
+       e.target.closest?.('textarea,select,[contenteditable],[data-native-scroll]')){
       cancel()
       return
     }
     const step=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
     const limit=document.documentElement.scrollHeight-innerHeight
     if((scrollY<=0&&step<0)||(scrollY>=limit&&step>0)){cancel();return}
-    if(!e.cancelable){
-      if(nativeOrigin===null){
-        cancel()
-        nativeOrigin=scrollY
-      }
-      watchRelease()
-      return
-    }
     e.preventDefault()
-    if(nativeOrigin!==null)cancel()
     cancelAnimationFrame(glide)
     glide=0
-    if(!idle || (target-scrollY)*step<0) {
-      target=scrollY
-      origin=scrollY
-    }
+    if(!wheelFrame || (target-scrollY)*step<0)target=scrollY
     if(!wheelFrame)previous=performance.now()-10
     target=clamp(target+step,0,limit)
     impulse=performance.now()
     tau=Math.abs(step)>=60?150:82
     if(!wheelFrame)wheelFrame=requestAnimationFrame(coast)
-    clearTimeout(idle)
-    idle=setTimeout(()=>{
-      idle=0
-      settleScene(origin,target)
-    },105)
   }
-  window.addEventListener('wheel',wheel,{passive:false})
-  function go(dest,velocity){
+  function bindWheel(){
+    cancel()
+    window.removeEventListener('wheel',wheel)
+    window.removeEventListener('wheel',cancel)
+    if(mouse.matches && !calm.matches)window.addEventListener('wheel',wheel,{passive:false})
+    else window.addEventListener('wheel',cancel,{passive:true})
+  }
+  mouse.addEventListener('change',bindWheel)
+  bindWheel()
+  function go(dest){
     cancel()
     const start=scrollY
     goal=dest
     if(calm.matches){scrollTo({top:dest,behavior:'instant'});return}
     time=performance.now()
-    // A critically damped spring keeps the release velocity, then approaches
-    // the destination without bouncing past it. Page keys keep their own pace.
-    const rate=.012
-    const incoming=clamp((velocity||0)/(dest-start),0,rate)
     const frame=t=>{
-      const elapsed=Math.max(0,t-time)
-      const f=clamp(elapsed/910)
-      const k=velocity===undefined?f*f*f*(10+f*(-15+6*f)):
-        f===1?1:1-(1+(rate-incoming)*elapsed)*Math.exp(-rate*elapsed)
+      const f=clamp((t-time)/910)
+      const k=f*f*f*(10+f*(-15+6*f))
       scrollTo({top:start+(dest-start)*k,behavior:'instant'})
       if(f<1)glide=requestAnimationFrame(frame)
       else glide=0
@@ -608,17 +630,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     const next=(sign>0?list:list.reverse()).find(n=>(n-here)*sign>2)
     if(next===undefined)return
     e.preventDefault()
-    go(Math.abs(next-here)>innerHeight*1.04?here+sign*innerHeight*.85:next)
+    go(readingDistance(here,next)>innerHeight*1.04?here+sign*innerHeight*.85:next)
   })
-  for(const name of ['pointerdown','hashchange','pagehide'])window.addEventListener(name,cancel,{passive:true})
-  window.addEventListener('scroll',()=>{nudge();watchRelease()},{passive:true})
-  let viewportWidth=innerWidth
-  window.addEventListener('resize',()=>{
-    if(viewportWidth!==innerWidth || nativeOrigin===null)cancel()
-    viewportWidth=innerWidth
-    switchPage()
-  })
+  for(const name of ['pointerdown','touchstart','hashchange','pagehide','blur'])window.addEventListener(name,cancel,{passive:true})
+  window.addEventListener('scroll',nudge,{passive:true})
+  window.addEventListener('resize',()=>{cancel();switchPage()})
   window.addEventListener('hashchange',switchPage)
-  calm.addEventListener('change',()=>{cancel();switchPage()})
+  calm.addEventListener('change',()=>{bindWheel();switchPage()})
   switchPage()
 })()

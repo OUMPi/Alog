@@ -482,7 +482,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
   align-content:start;align-items:start;margin:0;min-height:100svh;
   padding:var(--section-top) 0 var(--section-bottom);gap:var(--unit);
 }
-.examples li + li{box-shadow:inset 0 1px #faf7ed35}
+.scene-panel{display:contents}
 .scene-index{
   grid-area:1/1;align-self:start;font:italic 500 clamp(calc(var(--section-size) * .94),40vw - 24rem,min(9.6vw,15svh,9rem))/1 'Bodoni 72',Didot,var(--serif);
   color:var(--rose);letter-spacing:-.075em;font-variant-numeric:lining-nums
@@ -499,6 +499,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 .scene-lines span{display:block;text-wrap:pretty}
 .examples .thread{margin-inline-start:.4rem}
 .examples + .story{padding:0;border:0}
+.story h2:lang(en){max-width:100%;overflow-wrap:anywhere}
 .story img{display:block;margin-top:var(--unit);width:clamp(3.5rem,6vw,5.5rem)}
 .story .prose{padding:var(--section-top) 0;min-height:100svh;color:#393943}
 .prose:lang(en){font:400 calc(var(--body-size) + .125rem)/1.65 var(--reading);letter-spacing:-.008em}
@@ -511,6 +512,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 .demo .tabs button{min-height:2.75rem;padding:.55rem .25rem;font-size:clamp(.8125rem,1.12vw,1rem);line-height:1.3;overflow-wrap:anywhere}
 .example,.demo-intro{min-width:0}
 .player,.walk{margin:0;width:100%;max-width:none;border-radius:1rem}
+.player{container:player / inline-size}
 .demo .controls{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;padding:.875rem 1rem}
 .demo .controls [aria-live]{grid-area:2/1/3/-1;text-align:start}
 .controls button{min-height:2.5rem}
@@ -521,6 +523,20 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 .tabs [aria-pressed=true]{font-weight:600}
 .demo :is([id$=play],[id$=expand]){justify-self:start}
 .demo [id$=expand]{justify-self:end;margin-inline-start:0}
+/* The wide layout needs 135px for the four fixed controls, plus
+   12.5rem for steps, gaps and padding. Compact it before wrapping. */
+@media (min-width:30.001em){
+  @container player (width < calc(135px + 12.5rem)){
+    .demo .controls{column-gap:0}
+    .demo .controls .timeline button[data-step]{min-width:1.5rem}
+  }
+}
+@container player (width < 16rem){
+  .demo .controls{grid-template-columns:1fr 1fr}
+  .demo .controls .timeline{grid-area:2/1/3/-1;width:100%;max-width:18rem}
+  .demo .controls .timeline button[data-step]{flex:1;min-width:22px}
+  .demo .controls [aria-live]{grid-row:3}
+}
 /* The quotation is the only centred reading surface. */
 .motto{display:grid;align-items:center;min-height:100svh;padding-block:10svh;text-align:center}
 .motto p{font:500 clamp(2.25rem,min(5.6vw,10svh),5.5rem)/1.12 var(--serif);letter-spacing:-.046em}
@@ -564,7 +580,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
     --section-top:clamp(2.5rem,7svh,4.5rem);--section-bottom:var(--section-top)
   }
   .hero,.examples,.examples+.story,.demo>.wrap,.downloads{grid-template-columns:var(--columns)}
-  .hero{padding:1.5svh 0 2.5rem;align-content:center;row-gap:1.5svh;text-align:start}
+  .hero{padding:1.5svh 0 clamp(2.5rem,7svh,4rem);align-content:center;row-gap:1.5svh;text-align:start}
   .pitch .options{justify-content:start}
   .hero h1{font-size:clamp(2rem,min(10.3vw,7svh),3.75rem)}
   .hero h1:lang(zh-CN){font-size:clamp(1.75rem,min(9.2vw,5.1svh),3.5rem)}
@@ -578,7 +594,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
   .examples li,.examples li:nth-child(n+2){min-height:0;padding:var(--section-bottom) 0}
   .examples h3{font-size:calc(var(--section-size) * .64)}
   .scene-index{font-size:calc(var(--section-size) * .94);align-self:center;letter-spacing:-.045em}
-  .examples li svg{width:min(95%,14svh,calc(var(--section-size) * 2.85))}
+  .examples li svg{width:min(95%,11svh,calc(var(--section-size) * 2.85))}
   .story img{display:none}
   .story h2:lang(zh-CN) br:last-child{display:none}
   .story .prose{min-height:0;padding:var(--unit) 0 var(--section-bottom)}
@@ -589,6 +605,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
   .downloads article:first-child{padding-bottom:var(--inset)}
   .downloads article+article{border-top:1px solid var(--line);padding-top:var(--inset)}
   .downloads article+article::before{display:none}
+  .motto{padding-block:7svh 13svh}
   .motto .tile:first-child{left:-4vw;top:-3svh;width:min(43vw,27svh)}
   .motto .tile:last-child{right:-4vw;bottom:-9svh;width:min(34vw,22svh)}
   .motto p:lang(zh-CN){font-size:clamp(2rem,10.5vw,4.375rem)}
@@ -599,19 +616,31 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
     z-index:1;position:sticky;top:0;background:var(--ink);
     padding-bottom:1rem;box-shadow:0 .875rem .75rem -.35rem var(--ink)
   }
+  /* The eye lands on the scene title and its first lines. Divide the
+     remaining space only after the copy and illustration have wrapped. */
   .examples li,.examples li:nth-child(n+2){
-    min-height:calc(100svh - var(--pinned,14rem));
-    padding-top:clamp(1.5rem,calc((100svh - var(--pinned,14rem) - 22rem)/2),16svh);padding-bottom:1.5rem;box-shadow:none
+    min-height:calc(100svh - var(--pinned,14rem));padding:0;
+    grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,var(--scene-tail,4fr))
   }
+  .examples .scene-index,.examples li svg{grid-row:2}
+  .examples h3{grid-row:3}
+  .examples p{grid-row:4}
+  .examples .scene-lines{grid-row:5}
 }
 @media(max-width:52.249em) and (max-height:38.124em){
   .examples li:first-child{min-height:calc(100svh - var(--pinned,12rem));padding-top:var(--unit)}
   .examples li:nth-child(n+2){min-height:100svh;align-content:center}
 }
+@media(max-width:45em) and (max-height:38.124em){
+  .examples li:first-child{padding-top:.25rem}
+  .examples li:nth-child(n+2){padding-block:calc(var(--section-bottom) - .75rem) calc(var(--section-bottom) + .75rem)}
+}
 @media(max-height:32em){
   .examples h2,.story>div:first-child{min-height:0;position:relative}
 }
 @media(max-width:45em) {
+  /* Leave just a tenth of the spare space above each phone scene. */
+  .examples{--scene-tail:9fr}
   header .tools{gap:1rem}
   header #lang::before{display:none}
   .pitch .options{display:grid;grid-template-columns:1fr 1fr;max-width:26rem}
@@ -664,6 +693,54 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 }
 .examples.read-through h2{position:relative;box-shadow:none}
 .examples.read-through li{min-height:auto}
+.page-track{display:contents}
+
+/* Only the quotation pauses between the demo and downloads on narrow screens. */
+@media screen and (max-width:52.249em) and (prefers-reduced-motion:no-preference){
+  .motto-track{display:block}
+  .motto-track>.motto{min-height:100dvh}
+  .motto-track.fits>.motto{position:sticky;top:0}
+  .motto-track.fits::after{content:"";display:block;height:50svh}
+}
+
+/* Give each scene the same reading distance. Each spacer stays inside its
+   list item, so reversing a swipe immediately retraces the same path. */
+@media screen and (min-height:38.125em) and (prefers-reduced-motion:no-preference){
+  .examples.staged:not(.read-through) li{display:block;padding:0}
+  .examples.staged:not(.read-through) .scene-panel{
+    position:sticky;top:0;min-height:inherit;
+    padding-block:var(--section-top) var(--section-bottom);
+    display:grid;grid-template-columns:inherit;grid-template-rows:inherit;
+    gap:inherit;align-items:start;align-content:start
+  }
+  @media (max-width:52.249em){
+    .examples.staged:not(.read-through) .scene-panel{top:var(--pinned,14rem);padding:0}
+  }
+  .examples.staged:not(.read-through) li.fits::after{
+    content:"";display:block;height:var(--scene-hold,32svh)
+  }
+  @media (max-width:45em){
+    .examples{--scene-hold:64svh}
+  }
+  @media (min-width:52.25em){
+    .examples{--scene-hold:80svh}
+    .page-track{display:block}
+    .hero-track{--hold:36svh}
+    .demo-track{--hold:72svh}
+    .motto-track{--hold:90svh}
+    .install-track{--hold:24svh}
+    /* Let longer tab captions use the bottom inset before giving up the hold. */
+    .demo-track>.demo{padding-bottom:2.5svh}
+    /* All tabs share one cell. Let the tallest one decide whether the
+       demo can stick, so switching tabs never removes scroll distance. */
+    .demo-track .example{grid-area:1/2}
+    @layer base{
+      .demo-track .example[hidden]{display:block!important;visibility:hidden}
+    }
+    .page-track.fits>*{position:sticky;top:0}
+    .page-track.fits::after{content:"";display:block;height:var(--hold)}
+  }
+}
 
 /* Keep the first and last lines in the reading area for the full scroll.
    On a phone the title occupies the opening space and can grow with the text. */
@@ -672,9 +749,45 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
   .story .prose p{color:color-mix(in srgb,#919096,#151422 var(--focus,100%))}
   .story .prose .pro{color:color-mix(in srgb,#82958c,var(--green) var(--focus,100%))}
   .story .prose .con{color:color-mix(in srgb,#a18b92,#a84158 var(--focus,100%))}
+  @media (min-width:52.25em) and (min-height:38.125em){
+    /* Preserve the paragraph spacing and the first and last focus positions. */
+    .examples.staged + .story .prose{
+      --reading-room:clamp(26rem,80svh,52rem);
+      margin-block-end:var(--reading-room);
+      translate:0 calc(var(--reading-room) * var(--read-progress,0))
+    }
+  }
   @media (max-width:52.249em){
     .story>div:first-child{min-height:calc(50dvh - var(--unit))}
     .story .prose{padding-top:var(--unit)}
+  }
+  @media (max-width:45em){
+    /* Split the actual space between the wrapped heading and the midline. */
+    .story>div:first-child{min-height:0}
+    .story{--opening-gap:calc(max(var(--unit),50dvh - var(--story-heading,50dvh)) / 2)}
+    .story .prose{padding-top:var(--opening-gap)}
+
+    /* Both sticky boxes share a track and reach its lower edge together.
+       The text travels normally until the last paragraph is in view. */
+    .story.pinned{
+      --end-hold:32svh;
+      grid-template-rows:1fr;min-height:calc(var(--story-body) + var(--end-hold));
+      isolation:isolate
+    }
+    .story.pinned>div{grid-area:1/1;position:sticky;align-self:start}
+    .story.pinned>div:first-child{
+      top:0;z-index:1;background:var(--paper);
+      margin-bottom:calc(100dvh - var(--story-heading))
+    }
+    .story.pinned>div:first-child::after{
+      content:"";position:absolute;inset:100% 0 auto;height:var(--unit);
+      background:linear-gradient(var(--paper),transparent);pointer-events:none
+    }
+    .story.pinned .prose{
+      top:calc(100dvh - var(--story-body));
+      padding-top:calc(var(--story-heading) + var(--opening-gap));
+      padding-bottom:calc((100dvh - var(--story-heading) - var(--story-last)) / 2)
+    }
   }
 }
 
