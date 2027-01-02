@@ -116,7 +116,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
   }
 })()
 
-/* Interruptible entrance. The real headline determines the landing point. */
+/* Run the entrance on visible frames only. The real headline is the landing point. */
 ;(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const ease = 'cubic-bezier(.76,0,.18,1)'
@@ -129,32 +129,46 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
     const title = [...document.querySelectorAll('.hero h1 em')].find(el => el.getClientRects().length)
     if (!title || title.textContent !== 'Alog') return
     const hero = title.closest('.hero')
-    const end = title.querySelector('.imprint').getBoundingClientRect()
-    if (end.bottom > innerHeight || end.top < 0) return
+    const imprint = title.querySelector('.imprint')
+    const edition = hero.closest('.edition')
+    if (!imprint || !edition || edition.inert) return
 
     const scene = document.createElement('div')
     scene.className = 'alog-intro'
     scene.setAttribute('aria-hidden','true')
     const listeners = new AbortController()
     const animations = []
-    let deadline
+    const finish = 3650
+    let frame, deadline, ready = false, dirty = true
+    let elapsed = 0, previous = null
+    let width, height
+    function clearScene() {
+      for (const animation of animations) animation.cancel()
+      animations.length = 0
+    }
     function close() {
       listeners.abort()
       clearTimeout(deadline)
+      cancelAnimationFrame(frame)
       scene.remove()
-      animations.forEach(anim => anim.cancel())
+      edition.inert = false
+      document.documentElement.classList.remove('intro-playing')
       playing = false
+      clearScene()
     }
     const animate = (node,frames,start,duration,easing='linear') => {
       const anim = node.animate(frames,{delay:start,duration,easing,fill:'both'})
       animations.push(anim)
-      return anim
+      anim.pause()
+      anim.currentTime = elapsed
     }
 
-    playing = true
-    try {
-      document.body.append(scene)
+    function compose() {
+      clearScene()
+      const end = imprint.getBoundingClientRect()
       const w = scene.clientWidth, h = scene.clientHeight
+      width = w
+      height = h
       const middle = w / 2, cy = h / 2
       const r = Math.min(w,h) * .103
       const join = middle - r*.42
@@ -189,7 +203,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
       const to = move(end.left,end.top+(end.height-wordSize*ratio)/2,ratio)
       const mint = 'var(--plus)', rose = 'var(--minus)', ink = 'var(--night)'
       // Four beats: rise, draw back and assemble, hold the reversed word, then land.
-      const flip=1780, lift=2190, fly=975, finish=3650
+      const flip=1780, lift=2190, fly=975
       const reverse = (node,color) => animate(node,[{color:ink},{color}],flip,1)
       const portrait = w < h*.85
       const spread = portrait ? [[.228,.207],[.284,.776],[.707,.218],[.767,.772]]
@@ -262,13 +276,67 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
       reveal(hero.querySelector('.pitch p'),2950,44)
       reveal(hero.querySelector('.options'),3020,38)
       reveal(hero.closest('main').previousElementSibling,2920,28)
-      const finished=reveal(hero.querySelector('h1'),3010,23)
-      finished.onfinish=close
-      deadline=setTimeout(close,finish+650)
-      for (const event of ['pointerdown','touchstart','wheel','scroll','keydown','focusin','resize','hashchange','pagehide'])
-        window.addEventListener(event,close,{passive:true,signal:listeners.signal})
-      reduce.addEventListener('change',close,{signal:listeners.signal})
-      document.addEventListener('visibilitychange',close,{signal:listeners.signal})
+      reveal(hero.querySelector('h1'),3010,23)
+    }
+
+    function tick(now) {
+      if (document.hidden || listeners.signal.aborted) return
+      try {
+        // Never charge an unpainted interval (tab switch or main-thread stall).
+        if (previous !== null) elapsed += Math.min(64, now - previous)
+        previous = now
+        if (elapsed >= finish) return close()
+        if (dirty && (width !== scene.clientWidth || height !== scene.clientHeight)) compose()
+        dirty = false
+        for (const anim of animations) anim.currentTime = elapsed
+        frame = requestAnimationFrame(tick)
+      } catch (err) {
+        close()
+        console.warn('Alog intro',err)
+      }
+    }
+    function sync() {
+      cancelAnimationFrame(frame)
+      if (!ready || listeners.signal.aborted) return
+      clearTimeout(deadline)
+      previous = null
+      if (document.hidden) return
+      deadline = setTimeout(close, 9000)
+      frame = requestAnimationFrame(tick)
+    }
+    function start() {
+      if (ready || listeners.signal.aborted) return
+      ready = true
+      dirty = true
+      sync()
+    }
+    playing = true
+    try {
+      const options = {signal:listeners.signal}
+      document.documentElement.classList.add('intro-playing')
+      edition.inert = true
+      document.body.append(scene)
+      compose()
+      // Root overflow handles native scrolling. Keep the site's wheel and
+      // PageDown easing from accumulating a destination behind the curtain.
+      window.addEventListener('wheel',event=>{
+        if (!event.ctrlKey && !event.metaKey) event.preventDefault()
+      },{...options,capture:true,passive:false})
+      window.addEventListener('keydown',event=>{
+        if (!event.metaKey && !event.ctrlKey && !event.altKey &&
+            [' ','PageUp','PageDown','Home','End','ArrowUp','ArrowDown'].includes(event.key))
+          event.preventDefault()
+      },{...options,capture:true})
+      window.addEventListener('resize',()=>{ dirty = true },options)
+      window.addEventListener('pagehide',close,options)
+      window.addEventListener('hashchange',close,options)
+      reduce.addEventListener('change',close,options)
+      document.addEventListener('visibilitychange',sync,options)
+      // Wait for first-screen images and type, never for the lazy demos.
+      // Broken or stalled media must not trap the reader behind the intro.
+      deadline = setTimeout(start, 1800)
+      const images = edition.querySelectorAll('header img, .hero img')
+      Promise.allSettled([document.fonts?.ready, ...Array.from(images,img=>img.decode())]).then(start)
     } catch (err) {
       close()
       console.warn('Alog intro',err)
@@ -284,7 +352,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
       enter()
     })
   }
-  if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') enter()
+  const root = document.documentElement
+  const pending = root.classList.contains('intro-pending')
+  root.classList.remove('intro-pending')
+  if (pending && !location.hash) enter()
 })()
 
 ;(() => {

@@ -17,8 +17,31 @@
 <meta property="og:image" content="https://oumpi.github.io/Alog/media/social-en.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="media/alog.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=cdffde97f7">
-<script defer src="site.js?v=188d6d3362"></script>
+<link rel="stylesheet" href="site.css?v=c465689075">
+<script>
+// Block early scrolling before the deferred bundle arrives. Fail open on a failed download.
+;(() => {
+  if (location.hash || performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return
+  const root = document.documentElement
+  root.classList.add('intro-pending')
+  let timeout
+  function release() {
+    clearTimeout(timeout)
+    document.removeEventListener('visibilitychange', watch)
+    root.classList.remove('intro-pending')
+  }
+  function watch() {
+    clearTimeout(timeout)
+    if (!document.hidden) timeout = setTimeout(release, 3000)
+  }
+  watch()
+  document.addEventListener('visibilitychange', watch)
+  document.addEventListener('DOMContentLoaded', release, {once:true})
+  window.addEventListener('pagehide', release, {once:true})
+})()
+</script>
+<script defer src="site.js?v=bce6f4abac"></script>
 </head>
 <body>
 <div class="edition" lang="en" id="top">

@@ -329,13 +329,28 @@ div.guide:lang(zh-CN) { max-inline-size: 40em; max-inline-size: 40ic; }
 }
 }
 
-/* Only the temporary opening layers, never the scroll container. */
+/* Keep the viewport still while the opening owns the screen. */
+:root.intro-pending, :root.intro-playing {
+  overflow: hidden;
+  overflow-anchor: none;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+:root.intro-pending .edition { visibility: hidden }
+:root.intro-pending header .logo img {
+  position: fixed;
+  visibility: visible;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
 .alog-intro, .alog-intro .sheet {
   position: fixed;
   inset: 0;
   overflow: hidden;
 }
 .alog-intro {
+  touch-action: pinch-zoom;
   z-index: 10;
   --plus: var(--mint);
   --minus: #f5bcc4;
