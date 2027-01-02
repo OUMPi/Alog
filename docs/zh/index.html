@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alog · 和 AI 做项目时的小书记员</title>
-<meta name="description" content="Alog 是 Codex 和 DeepSeek Harness 里的小书记员。把散落在对话里的议题一点点理清，随时看清项目的全貌和来路。">
+<meta name="description" content="Alog 是 Codex, DeepSeek Harness, Workbuddy 里的小书记员。把散落在对话里的议题一点点理清，随时看清项目的全貌和来路。">
 <meta name="theme-color" content="#fbf9f3">
 <link rel="canonical" href="https://oumpi.github.io/Alog/zh/">
 <link rel="alternate" hreflang="en" href="https://oumpi.github.io/Alog/">
 <link rel="alternate" hreflang="zh-CN" href="https://oumpi.github.io/Alog/zh/">
 <link rel="alternate" hreflang="x-default" href="https://oumpi.github.io/Alog/">
 <meta property="og:title" content="Alog · 和 AI 做项目时的小书记员">
-<meta property="og:description" content="Alog 是 Codex 和 DeepSeek Harness 里的小书记员。把散落在对话里的议题一点点理清，随时看清项目的全貌和来路。">
+<meta property="og:description" content="Alog 是 Codex, DeepSeek Harness, Workbuddy 里的小书记员。把散落在对话里的议题一点点理清，随时看清项目的全貌和来路。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oumpi.github.io/Alog/zh/">
 <meta property="og:image" content="https://oumpi.github.io/Alog/media/social-zh.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../media/alog.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../site.css?v=c465689075">
+<link rel="stylesheet" href="../site.css?v=7fcb846395">
 <script>
 // Block early scrolling before the deferred bundle arrives. Fail open on a failed download.
 ;(() => {
@@ -41,7 +41,7 @@
   window.addEventListener('pagehide', release, {once:true})
 })()
 </script>
-<script defer src="../site.js?v=bce6f4abac"></script>
+<script defer src="../site.js?v=53963c902c"></script>
 </head>
 <body>
 <div class="edition" lang="zh-CN" id="top">
@@ -54,7 +54,7 @@
 <main id="main">
 <section class="hero wrap">
   <div class="pitch"><h1>视频有 <i>Vlog</i>，<br>照片有 <i>Plog</i>。<br>和 AI 的对话呢？<br>有 <em>Alog</em>。</h1>
-  <p>Alog 是 Codex 和 DeepSeek Harness 里的<span class="keep">小书记员</span>。<br>和 AI 聊得再久再细，也能从<span class="keep">侧栏</span>看清<span class="keep">全局</span>。你们定下的<span class="keep">设计</span>，<span class="keep">一点点</span>拼成<span class="keep">整个</span><span class="keep">项目的蓝图</span>。</p>
+  <p>Alog 是 Codex, DeepSeek Harness, Workbuddy 里的<span class="keep">小书记员</span>。<br>和 AI 聊得再久再细，也能从<span class="keep">侧栏</span>看清<span class="keep">全局</span>。你们定下的<span class="keep">设计</span>，<span class="keep">一点点</span>拼成<span class="keep">整个</span><span class="keep">项目的蓝图</span>。</p>
   <div class="options"><a class="button dark" href="#install"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> 下载 Mac 版</a><a class="button outline" href="#demo"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 4.8 19 12 7 19.2z" fill="currentColor"/></svg> 观看演示</a></div>
   </div>
   <img class="art" src="../media/typewriter.svg" width="650" height="540" alt="" fetchpriority="high">
@@ -150,23 +150,81 @@
  </div>
  <div class="example" id="example-1" aria-labelledby="tab-1">
   <figure class="walk"><img loading="lazy" width="1140" height="624" alt="Codex Desktop 菜单演示 · @alog" src="../media/alog-zh.gif"></figure>
-  <div class="guide">只想追踪这次讨论？在 Codex Desktop <span class="keep">新建</span>会话，输入 <code>@alog</code>，选中模型，按 <kbd>Tab</kbd> 选择思考强度。单独发送这条指令，授权 Alog 从此刻起追踪这段对话。用 <code>@alog show</code> 打开侧栏。</div>
+  <div class="guide">只想追踪这次讨论？在 Codex Desktop <span class="keep">新建</span>会话，输入 <code>@alog</code>，选中模型，按 <kbd>Tab</kbd> 选择思考强度。单独发送这条指令，授权 Alog 从此刻起追踪<span class="command-tail">这段对话。 <button class="command-more" type="button" hidden aria-haspopup="dialog" aria-controls="chat-commands">了解更多<svg width="12" height="14" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path stroke-linejoin="round" d="M2.5 2.5 18 11.6l-6.2 1.1 4 7-3.3 1.9-4-7L4.4 19Z"/></svg></button></span>
+    <section class="command-sheet">
+      <h3 id="chat-commands-title">会话指令</h3>
+      <button class="command-close" type="button" hidden aria-label="关闭"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+      <dl class="commands">
+        <dt><code>@alog show</code></dt><dd>打开侧栏，查看这次会话的蓝图。</dd>
+        <dt><code>@alog catchup</code></dt><dd>从第一轮起补录之前的对话，会消耗模型额度。</dd>
+        <dt><code>@alog off</code></dt><dd>暂停追踪，保留已有记录。</dd>
+        <dt><code>@alog clear</code></dt><dd>只清除当前会话的复盘记录，并暂停追踪该会话。</dd>
+      </dl>
+    </section>
+  </div>
   <p class="note">Codex Desktop 操作示意，模型和菜单顺序因环境而异。 <a href="../media/alog-zh.gif" target="_blank" rel="noopener">查看原图 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p></div>
  <div class="example" id="example-2" aria-labelledby="tab-2">
   <figure class="walk"><img loading="lazy" width="1140" height="624" alt="Codex Desktop 菜单演示 · @alogproj" src="../media/alogproj-zh.gif"></figure>
-  <div class="guide">同一个项目，分了好几个会话聊？在 Codex Desktop 输入 <code>@alogproj</code>，选中模型，按 <kbd>Tab</kbd> 选择思考强度。单独<span class="keep">发送</span>这条指令，授权 Alog 从此刻起追踪同一目录下符合条件的主会话，<span class="keep">包括</span>已有和新建的会话，单独暂停的除外。另行<span class="keep">发送</span> <code>@alogproj sum</code> 汇总已追踪的讨论，用 <code>@alogproj show</code> 查看项目总览。</div>
+  <div class="guide">同一个项目，分了好几个会话聊？在 Codex Desktop 输入 <code>@alogproj</code>，选中模型，按 <kbd>Tab</kbd> 选择思考强度。单独<span class="keep">发送</span>这条指令，授权 Alog 从此刻起追踪同一目录下符合条件的主会话，<span class="keep">包括</span>已有和新建的会话，<span class="command-tail">单独暂停的除外。 <button class="command-more" type="button" hidden aria-haspopup="dialog" aria-controls="project-commands">了解更多<svg width="12" height="14" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path stroke-linejoin="round" d="M2.5 2.5 18 11.6l-6.2 1.1 4 7-3.3 1.9-4-7L4.4 19Z"/></svg></button></span>
+    <section class="command-sheet">
+      <h3 id="project-commands-title">项目指令</h3>
+      <button class="command-close" type="button" hidden aria-label="关闭"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+      <dl class="commands">
+        <dt><code>@alogproj show</code></dt><dd>查看上次汇总的项目蓝图。</dd>
+        <dt><code>@alogproj catchup</code></dt><dd>补录同一目录下符合条件的历史会话并汇总，会消耗模型额度。</dd>
+        <dt><code>@alogproj off</code></dt><dd>暂停整个项目的追踪，保留已有记录。</dd>
+        <dt><code>@alogproj clear</code></dt><dd>清除当前项目及其所有会话的复盘记录，并暂停项目追踪。</dd>
+      </dl>
+    </section>
+  </div>
   <p class="note">Codex Desktop 操作示意，模型和菜单顺序因环境而异。 <a href="../media/alogproj-zh.gif" target="_blank" rel="noopener">查看原图 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p></div>
 </div>
 </section>
 <aside class="motto"><div class="wrap"><p>思绪无拘，<em>全局尽收眼底。</em></p><small>Let the conversation wander. Keep the whole project in sight.</small><span>——Alog</span></div></aside>
 <section class="install wrap" id="install">
-  <div class="section-title"><h2>下载 Mac 版 Alog</h2><span>macOS 预览版</span></div>
-  <div class="downloads"><article><h3>Codex Desktop</h3><span class="version">v1.1.32-preview.2</span><p>解压 ZIP 并按指南安装。打开 <strong class="keep">设置 → Hooks</strong>，核对 Alog 的五项 Hook，确认来源后选择<strong class="keep">信任</strong>。接着打开新会话，输入 <code>@alog</code>。</p><p class="req">需登录 Codex Desktop，并安装 <span class="keep">Python 3.11</span> 或以上版本和支持插件的 Codex CLI。</p>
-  <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog/releases/download/v1.1.32-preview.2/Alog-1.1.32.zip" aria-label="Codex Desktop · 下载 ZIP"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> 下载 ZIP</a>
-  <a href="https://github.com/OUMPi/Alog/blob/main/Codex.md">安装指南 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></article><article><h3>DeepSeek Harness</h3><span class="version">v1.1.35-preview.1</span><p>在 dsh Desktop 安装插件包并重启。在本地主会话输入 <code>/alog</code>，依次选择模型和思考强度。确认后，Alog 会补录当前会话中符合条件的轮次，开启追踪并打开侧栏。用 <code>/alogview</code> 可再次打开。<code>@alogproj</code> 只设置项目默认值，追踪需另行开启。若要交接项目，请在各会话中分别授权纳入已导入的记录。</p><p class="req">需要 dsh Desktop 0.4.0-rc.2、<span class="keep">Python 3.12</span> 和支持 Zstandard 的 Node.js。仅支持本地 v4 主会话中已完成的单步纯文本轮次。</p>
-  <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog/releases/download/dsh-v1.1.35-preview.1/dsh-alog-1.1.35.tgz" aria-label="DeepSeek Harness · 下载 TGZ"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> 下载 TGZ</a>
-  <a href="https://github.com/OUMPi/Alog/blob/main/dsh.md">安装指南 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></article></div>
-  <p class="fine">追踪默认关闭。确认后，所选模型会收到脱敏后的对话片段用于分析，可能消耗额度或产生费用。</p>
+  <div class="section-title"><h2>安装 Mac 版 Alog</h2></div>
+  <div class="downloads">
+    <article class="agent-install">
+      <h3><small>方法一</small>让 Agent 代装</h3>
+      <p>复制下方安装指令，交给你正在<span class="keep">使用</span>的 Agent，它会帮你<span class="keep">安装 Alog。</span></p>
+      <p class="req">目前支持 Codex、<span class="keep">DeepSeek Harness</span>、WorkBuddy</p>
+      <div class="prompt-block">
+        <pre><code class="setup-prompt">请识别我当前使用的应用，<span>从 https://github.com/<wbr>OUMPi/Alog</span> 按对应指南安装 Alog。</code></pre>
+        <div class="options"><button type="button" hidden class="button dark copy-install" data-success="已复制" data-manual="已选中，请手动复制"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">复制安装指令</span></button></div>
+      </div>
+    </article>
+    <article class="manual-install">
+      <h3><small>方法二</small>手动下载安装</h3>
+      <div class="platform-switch" hidden role="group" aria-label="选择要手动安装的应用"></div>
+      <section class="setup-panel" id="setup-codex" data-platform="Codex" aria-label="Codex Desktop">
+        <ol>
+          <li>从仓库下载 Codex 版 ZIP，解压后按指南在终端运行安装命令。</li>
+          <li>在 Codex 的「设置 → Hooks」里核对 Alog 的五项钩子，确认来源后逐项点击「信任」。</li>
+          <li>新建会话，输入 <code>@alog</code>。</li>
+        </ol>
+        <p class="req">支持的版本起点：<span class="keep">Python 3.11</span>。请登录 <span class="keep">Codex Desktop</span>，并使用支持插件的 <span class="keep">Codex CLI</span>。</p>
+        <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog">前往 GitHub 仓库 <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      </section>
+      <section class="setup-panel" id="setup-dsh" data-platform="DeepSeek Harness" aria-label="DeepSeek Harness">
+        <ol>
+          <li>从仓库下载 TGZ，在 dsh 中安装本地插件。若无此入口，按仓库指南用命令行安装。</li>
+          <li>保留 TGZ 文件。按 <span class="keep">⌘Q</span> 完全退出 dsh，再重新打开。</li>
+          <li>在本地主会话输入 <code>/alog</code>，选择模型和思考强度，确认追踪范围和费用后再开启。</li>
+        </ol>
+        <p class="req">支持的版本起点：<span class="keep">dsh Desktop 0.4.0-rc.2</span>、<span class="keep">Python 3.12</span>。请使用支持 Zstandard 的 <span class="keep">Node.js</span>。</p>
+        <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog">前往 GitHub 仓库 <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      </section>
+      <section class="setup-panel" id="setup-workbuddy" data-platform="WorkBuddy" aria-label="WorkBuddy">
+        <ol>
+          <li>从仓库下载 WorkBuddy 连接器安装包。退出 WorkBuddy，按随包说明安装。</li>
+          <li>重新打开 WorkBuddy，在左侧栏选择<span class="keep">「专家·技能·连接器」</span>。</li>
+          <li>在页面中点击「连接器」，再点击「自定义连接器」。找到 Alog，确认来源后点击「信任」并启用。</li>
+        </ol>
+        <p class="req">支持的版本起点：<span class="keep">WorkBuddy 5.13.2</span>、<span class="keep">Python 3.10</span>。请确认本机有「自定义连接器」入口。</p>
+        <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog">前往 GitHub 仓库 <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      </section>
+    </article>
+  </div>
   <p class="fine">非商业使用须遵守 <a href="https://github.com/OUMPi/Alog/blob/main/LICENSE.md">Alog 许可</a>，商用须书面授权。禁止 Anthropic 使用，禁止与 Claude 一起使用或接入。</p>
 </section>
 </main>

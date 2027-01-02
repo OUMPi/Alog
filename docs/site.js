@@ -359,6 +359,86 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
 })()
 
 ;(() => {
+  for (const section of document.querySelectorAll('.install')) {
+    const copy = section.querySelector('.copy-install')
+    const prompt = section.querySelector('.setup-prompt')
+    const label = copy.querySelector('span')
+    const original = label.textContent
+    let reset
+    copy.hidden = false
+    copy.onclick = async () => {
+      clearTimeout(reset)
+      try {
+        await navigator.clipboard.writeText(prompt.textContent.trim())
+        label.textContent = copy.dataset.success
+      } catch {
+        const selection = window.getSelection()
+        const range = document.createRange()
+        range.selectNodeContents(prompt)
+        selection.removeAllRanges()
+        selection.addRange(range)
+        label.textContent = copy.dataset.manual
+      }
+      reset = setTimeout(() => { label.textContent = original }, 3000)
+    }
+
+    const manual = section.querySelector('.manual-install')
+    const bar = manual.querySelector('.platform-switch')
+    const panels = [...manual.querySelectorAll('.setup-panel')]
+    const switches = panels.map(panel => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = panel.dataset.platform
+      button.setAttribute('aria-controls', panel.id)
+      button.onclick = () => select(panel)
+      bar.append(button)
+      return button
+    })
+    function select(panel) {
+      panels.forEach((item, index) => {
+        // Keep the tallest guide in the layout without exposing inactive links.
+        item.toggleAttribute('inert', item !== panel)
+        switches[index].setAttribute('aria-pressed', String(item === panel))
+      })
+    }
+    select(panels[0])
+    bar.hidden = false
+  }
+})()
+
+;(() => {
+  // Without native modals the guide stays readable below the walkthrough.
+  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return
+  for (const trigger of document.querySelectorAll('.command-more')) {
+    const sheet = trigger.closest('.guide').querySelector('.command-sheet')
+    const close = sheet.querySelector('.command-close')
+    const dialog = document.createElement('dialog')
+    dialog.id = trigger.getAttribute('aria-controls')
+    dialog.className = 'command-dialog'
+    dialog.setAttribute('aria-labelledby', sheet.querySelector('h3').id)
+    dialog.append(sheet)
+    trigger.closest('.edition').append(dialog)
+    close.hidden = trigger.hidden = false
+
+    trigger.addEventListener('click', () => {
+      dialog.showModal()
+      dialog.scrollTop = 0
+    })
+    close.addEventListener('click', () => dialog.close())
+    // A drag from the text onto the backdrop is not an outside click.
+    let outside = false
+    dialog.addEventListener('pointerdown', event => { outside = event.target === dialog })
+    dialog.addEventListener('click', event => {
+      if (outside && event.target === dialog) dialog.close()
+    })
+    dialog.addEventListener('close', () => {
+      outside = false
+      trigger.focus({preventScroll:true})
+    })
+  }
+})()
+
+;(() => {
   const calm=matchMedia('(prefers-reduced-motion: reduce)')
   const phone=matchMedia('(max-width:45em)')
   const wide=matchMedia('(min-width:52.25em) and (min-height:32.001em)')

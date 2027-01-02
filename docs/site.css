@@ -473,7 +473,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 .hero h1{font-size:clamp(2.25rem,min(5.17vw,9svh),4.75rem);line-height:1.125;letter-spacing:-.046em}
 .hero h1:lang(zh-CN){font-size:clamp(2.25rem,min(5vw,8.1svh),4.5rem);font-weight:650;line-height:1.31;letter-spacing:-.025em}
 .pitch p{max-width:28em;margin:var(--unit) 0 calc(var(--unit) + .5rem)}
-.pitch p:lang(zh-CN){max-width:24em}
+.pitch p:lang(zh-CN){max-width:24em;margin-inline-start:.125em}
 .pitch p br{display:none}
 .art{width:min(110%,80svh);max-width:none;transform:none;transform-origin:50% 80%;justify-self:center}
 
@@ -534,6 +534,60 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 .controls .timeline{display:flex;justify-content:center;gap:.125rem}
 .timeline button[data-step]{min-width:1.75rem}
 .demo .example .guide{max-width:100%;font-size:1rem;margin:var(--unit) 0 0}
+/* Demo commands */
+.command-tail{
+  display:inline-block;max-inline-size:100%;text-align:start;text-wrap:balance
+}
+#example-1 .guide:lang(zh-CN){
+  text-align:justify;text-align-last:left;text-wrap:wrap
+}
+#example-1 .guide:lang(zh-CN) .command-tail{
+  display:inline-flex;align-items:baseline;flex-wrap:wrap;column-gap:.25em;
+  justify-content:flex-start;text-align:left;text-wrap:wrap
+}
+.command-more{
+  display:inline-flex;position:relative;align-items:center;gap:.2em;vertical-align:baseline;
+  white-space:nowrap;font-weight:400;letter-spacing:0;color:var(--green);border-radius:.25rem
+}
+.command-more::after{content:"";position:absolute;inset-inline:0;top:50%;height:2.75rem;transform:translateY(-50%)}
+.command-more:hover{text-decoration:underline;text-underline-offset:.25em}
+.command-dialog{
+  width:min(36rem,calc(100vw - 2rem));max-width:none;max-height:90vh;max-height:90dvh;
+  margin:auto;padding:0;border:0;border-radius:1.25rem;color:var(--ink);
+  background:var(--paper);box-shadow:0 1.5rem 5rem rgb(24 36 38 / .18)
+}
+.command-dialog::backdrop{background:rgb(28 34 42 / .38);backdrop-filter:blur(5px)}
+.command-sheet{
+  --pad:clamp(1.25rem,4vw,2.25rem);
+  position:relative;padding:var(--pad);text-align:start;letter-spacing:0;
+  font:400 1rem/1.6 var(--sans)
+}
+.command-sheet h3{
+  padding-inline-end:3rem;margin-bottom:1.25rem;
+  font:500 clamp(1.7rem,4vw,2.2rem)/1.2 var(--serif);letter-spacing:-.035em
+}
+.command-sheet h3:lang(zh-CN){font-weight:650;letter-spacing:0}
+.command-dialog .command-close{
+  position:absolute;top:calc(var(--pad) - .25rem);right:calc(var(--pad) - .25rem);
+  width:2.75rem;height:2.75rem;background:#e4f1e9;color:var(--green);box-shadow:none
+}
+.command-close:hover{background:var(--mint)}
+.command-sheet .commands{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0}
+.commands :is(dt,dd){margin:0;padding-block:1rem;border-top:1px solid var(--line)}
+.commands dt{padding-inline-end:1.4rem}
+.commands code{color:var(--green);background:none;padding:0;font-weight:600}
+.commands dd{color:var(--text);text-wrap:pretty;overflow-wrap:anywhere}
+.commands :is(dt:last-of-type,dd:last-of-type){padding-bottom:0}
+@media(max-width:32em){
+  .command-sheet .commands{grid-template-columns:1fr}
+  .commands dt{padding:.75rem 0 .15rem}
+  .commands dd{padding:0 0 .75rem;border:0;font-size:.9375rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes command-in{from{opacity:0;transform:translateY(.65rem) scale(.985)}}
+  .command-dialog[open]{animation:command-in .24s cubic-bezier(.22,.75,.3,1)}
+}
+/* End demo commands */
 .demo .note{margin:.75rem 0 0;text-align:start}
 .tabs [aria-pressed=true]{font-weight:600}
 .demo :is([id$=play],[id$=expand]){justify-self:start}
@@ -563,19 +617,117 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 .motto .tile:first-child{left:max(-2vw,-2.8svh);top:-6svh;rotate:14deg}
 .motto .tile:last-child{width:min(18vw,24svh);right:max(-2vw,-2.8svh);bottom:-12svh;rotate:-14deg}
 /* Downloads */
-.install{min-height:calc(100svh - var(--bar));padding:clamp(2.5rem,7svh,6rem) 0;display:flex;flex-flow:column;justify-content:center}
-.install .section-title{margin-bottom:var(--unit);align-items:center;gap:.5rem}
-.downloads{--inset:calc(1.25 * var(--unit));position:relative;container:downloads / inline-size;padding:var(--inset) 0;margin-bottom:var(--unit);align-items:stretch}
-.downloads article:first-child,.downloads article+article{min-width:0;padding:0;border:0}
-.downloads article+article{position:relative}
-.downloads article+article::before{content:'';position:absolute;inset:0 auto 0 calc(-.5 * var(--gap));width:1px;background:var(--line)}
-.downloads p{margin-top:1rem}
-.downloads .req{margin:.75rem 0 var(--unit);line-height:1.55}
-.downloads .options{margin-top:auto}
-@media(min-width:52.25em){
-  .downloads article{display:grid;grid-row:span 5;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
-  .downloads .options .button{min-width:8.625rem}
-  .downloads:lang(en) .options .button{min-width:10rem}
+.install{
+  --ui:-apple-system,BlinkMacSystemFont,'PingFang SC','Segoe UI',sans-serif;
+  --muted:#686874;--space:clamp(1.25rem,2vw,1.75rem);
+  -webkit-font-smoothing:antialiased;min-height:calc(100svh - var(--bar));
+  padding:clamp(2.5rem,7svh,6rem) 0;display:flex;flex-flow:column;justify-content:center
+}
+.install .section-title{margin-bottom:clamp(1.5rem,2.5vw,2.25rem)}
+.install [hidden]{display:none!important}
+.downloads{
+  --inset:clamp(1.25rem,3.2vw,3rem);
+  container:downloads / inline-size;grid-template-columns:minmax(0,1fr);
+  padding:0;border:0;margin-bottom:var(--unit);align-items:stretch;row-gap:2rem
+}
+.downloads article{min-width:0;padding:0;border:0}
+.downloads .agent-install{--text:#efeff4;--muted:#c0c0d0;background:var(--ink);color:var(--paper);
+  background-image:linear-gradient(125deg,rgb(143 148 193 / .12),transparent 70%);
+  padding:var(--inset);border-radius:1.25rem}
+.downloads .manual-install{background:var(--paper);color:var(--ink);
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+.agent-install,.setup-panel{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.downloads h3:lang(zh-CN){letter-spacing:0}
+.downloads h3 small{display:block;margin-bottom:.55rem;letter-spacing:.055em;font:500 .8125rem/1.5 var(--ui);color:var(--muted)}
+.downloads .keep{white-space:nowrap}
+.install .downloads article p,.install .fine{
+  font:400 1rem/1.7 var(--ui);letter-spacing:0;text-align:start;text-wrap:pretty
+}
+.downloads .agent-install h3+p{margin:.9rem 0 0}
+.install .downloads article p.req,.install .fine{font-size:.875rem;line-height:1.65;color:var(--muted)}
+.downloads article p.req{margin:.625rem 0 var(--space)}
+.setup-panel ol{margin:0;padding-inline-start:1.4em;list-style:decimal;
+  color:var(--text);font:400 1rem/1.55 var(--ui);text-align:start;text-wrap:pretty}
+.setup-panel li{padding-inline-start:.25em}
+.setup-panel li+li{margin-top:.45rem}
+.setup-panel li::marker{font-size:.875em;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.setup-panel strong{font-weight:600;color:var(--ink)}
+.setup-panel .options{margin-top:auto}
+.prompt-block{flex:1;display:flex;flex-direction:column}
+.prompt-block pre{margin:auto 0;border-top:1px solid rgb(255 255 255 / .16);padding-top:var(--space);
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.downloads .setup-prompt{display:block;padding:0;background:none;color:var(--paper);
+  font:400 clamp(1rem,5.85cqi,1.2rem)/1.65 var(--serif);
+  letter-spacing:0;white-space:pre-wrap;text-wrap:balance;text-align:start;user-select:all;-webkit-user-select:all}
+.setup-prompt span{display:inline-block;max-width:100%}
+.downloads .setup-prompt:lang(zh-CN){text-wrap:wrap}
+.downloads .setup-prompt:lang(en){font-size:clamp(1rem,5.85cqi,1.35rem);line-height:1.45}
+.prompt-block .options{justify-content:flex-start;margin-top:0}
+.downloads .options a{font-family:var(--ui)}
+.downloads .options .copy-install{display:inline-flex;
+  align-items:center;justify-content:center;gap:.45rem;
+  max-width:100%;margin-top:var(--space);min-height:2.875rem;padding:.65rem 1rem;font:600 .875rem/1.3 var(--ui);
+  background:var(--paper);color:var(--ink)}
+.downloads .options .copy-install:lang(en){--copy-width:16em}
+.downloads .copy-install span[aria-live]{text-align:center;text-align-last:center}
+.downloads .agent-install .prompt-block .options .copy-install{width:var(--copy-width,13.5em)}
+.downloads .options .copy-install:hover{background:var(--line)}
+.downloads .copy-install:focus-visible{outline-color:var(--paper)}
+@media screen and (prefers-reduced-motion:no-preference){
+  @keyframes copy-pulse{
+    0%,62%,100%{scale:1;opacity:1}
+    10%{scale:.94;opacity:.87;animation-timing-function:cubic-bezier(.26,.05,.32,1)}
+    25%{scale:1.18;opacity:1}
+    39%{scale:.975;opacity:.97}
+    50%{scale:1.035;opacity:1}
+  }
+  .downloads .copy-install:not(:is(:hover,:focus,:active)){
+    animation:copy-pulse 2.8s ease-in-out infinite
+  }
+}
+.platform-switch{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:.25rem;
+  padding:.25rem;margin:1.25rem 0;background:rgb(40 39 59 / .065);border-radius:100px}
+.platform-switch button{min-height:2.875rem;padding:.375rem .25rem;border-radius:100px;white-space:normal;
+  color:var(--text);font:600 clamp(.8125rem,1.15vw,.9375rem)/1.25 var(--ui)}
+.platform-switch button:hover{color:var(--ink)}
+.platform-switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);
+  box-shadow:0 1px 4px rgb(40 39 59 / .13)}
+/* Share a grid cell only once switches exist. All three guides remain readable without JS. */
+.manual-install:has(.platform-switch:not([hidden])){grid-template-rows:auto auto 1fr}
+.platform-switch:not([hidden]) ~ .setup-panel{grid-area:3/1}
+.setup-panel[inert]{visibility:hidden}
+.platform-switch[hidden] ~ .setup-panel::before{content:attr(aria-label);margin:1.25rem 0 .5rem;font-weight:600}
+.manual-install p.req{padding-inline-end:.35em}
+.manual-install .options{font-size:.9375rem}
+.downloads .manual-install .options .button{min-height:2.875rem;white-space:nowrap;width:auto;min-width:9.9em;
+  background:rgb(40 39 59 / .09);color:var(--ink)}
+.downloads .manual-install .options .button:hover{background:rgb(40 39 59 / .15)}
+.downloads:lang(en) .manual-install .options .button{min-width:11.2em}
+@container downloads (width < 39rem){
+  .downloads .copy-install{transform-origin:40% center}
+  .downloads:lang(en) .manual-install .options .button{min-width:10.5em}
+}
+@media(max-width:63.999em){
+  .install.wrap{max-width:42rem}
+}
+@media(min-width:64em){
+  .downloads{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .downloads .manual-install{padding:var(--inset) 0}
+  .agent-install:lang(zh-CN) h3{font-size:clamp(1.6875rem,2.625vw,2.375rem)}
+  .install .agent-install:lang(zh-CN) h3+p{
+    font-size:clamp(1rem,1.54cqi,1.1875rem);line-height:1.6;text-wrap:wrap
+  }
+  .install .downloads .agent-install:lang(zh-CN) p.req{font-size:clamp(.9375rem,1.22vw,1rem)}
+  .agent-install:lang(zh-CN) .setup-prompt{font-size:clamp(1.125rem,1.85cqi,1.5rem);line-height:1.6}
+}
+@media screen and (min-width:64em) and (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    @keyframes install-arrival{from{translate:0 1rem;opacity:.8}to{translate:0 0;opacity:1}}
+    .downloads article{animation:install-arrival linear both;animation-timeline:view();
+      animation-range:entry 0% entry 30%}
+    .downloads .manual-install{animation-range:entry 8% entry 38%}
+    .downloads article:focus-within{animation:none}
+  }
 }
 .fine+.fine{margin-top:.375rem}
 @media(max-width:68.75em){
@@ -616,10 +768,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
   .demo .section-title{margin-bottom:var(--unit)}
   .install{padding:var(--section-top) 0 var(--section-bottom)}
   .install .section-title{align-items:flex-start;flex-flow:column}
-  .downloads{gap:0}
-  .downloads article:first-child{padding-bottom:var(--inset)}
-  .downloads article+article{border-top:1px solid var(--line);padding-top:var(--inset)}
-  .downloads article+article::before{display:none}
+  .downloads .manual-install{padding:0}
   .motto{padding-block:7svh 13svh}
   .motto .tile:first-child{left:-4vw;top:-3svh;width:min(43vw,27svh)}
   .motto .tile:last-child{right:-4vw;bottom:-9svh;width:min(34vw,22svh)}
@@ -653,13 +802,17 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 @media(max-height:32em){
   .examples h2,.story>div:first-child{min-height:0;position:relative}
 }
+/* Give both actions the width of the longer label and the same row height. */
+.pitch .options{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;
+  width:fit-content;max-width:100%
+}
 @media(max-width:45em) {
   /* Leave just a tenth of the spare space above each phone scene. */
   .examples{--scene-tail:9fr}
   header .tools{gap:1rem}
   header #lang::before{display:none}
-  .pitch .options{display:grid;grid-template-columns:1fr 1fr;max-width:26rem}
-  .pitch .options:lang(en){grid-template-columns:1.08fr 1fr}
+  .pitch .options{width:100%;max-width:26rem}
   .pitch .options a{gap:.35rem;padding-inline:.25rem}
   #lang{padding-inline-start:0}
   #menu{width:2.5rem;height:2.75rem;justify-content:flex-end}
@@ -808,8 +961,7 @@ h1 em::after {bottom:-.015em;height:.155em;right:-3%}
 
 /* Use the text measure to adapt actions when the reader enlarges the type. */
 @container pitch (width < 25rem){
-  .hero .pitch .options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:.5rem}
-  .hero .pitch .options:lang(en){grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+  .hero .pitch .options{width:100%;gap:.5rem}
   .hero .pitch .options a{padding-inline:.375rem;text-align:center;text-wrap:balance;gap:.25rem}
 }
 @container pitch (width < 21rem) {

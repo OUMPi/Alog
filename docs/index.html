@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alog — A little secretary for Codex and DeepSeek Harness</title>
-<meta name="description" content="Alog brings decisions from your AI chats together in the sidebar of Codex and DeepSeek Harness. See what you accepted, what changed, and why.">
+<title>Alog — A little secretary for Codex, DeepSeek Harness, and WorkBuddy</title>
+<meta name="description" content="Alog brings decisions from your AI chats together in the sidebar of Codex, DeepSeek Harness, and WorkBuddy. See what you accepted, what changed, and why.">
 <meta name="theme-color" content="#fbf9f3">
 <link rel="canonical" href="https://oumpi.github.io/Alog/">
 <link rel="alternate" hreflang="en" href="https://oumpi.github.io/Alog/">
 <link rel="alternate" hreflang="zh-CN" href="https://oumpi.github.io/Alog/zh/">
 <link rel="alternate" hreflang="x-default" href="https://oumpi.github.io/Alog/">
-<meta property="og:title" content="Alog — A little secretary for Codex and DeepSeek Harness">
-<meta property="og:description" content="Alog brings decisions from your AI chats together in the sidebar of Codex and DeepSeek Harness. See what you accepted, what changed, and why.">
+<meta property="og:title" content="Alog — A little secretary for Codex, DeepSeek Harness, and WorkBuddy">
+<meta property="og:description" content="Alog brings decisions from your AI chats together in the sidebar of Codex, DeepSeek Harness, and WorkBuddy. See what you accepted, what changed, and why.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oumpi.github.io/Alog/">
 <meta property="og:image" content="https://oumpi.github.io/Alog/media/social-en.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="media/alog.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=c465689075">
+<link rel="stylesheet" href="site.css?v=7fcb846395">
 <script>
 // Block early scrolling before the deferred bundle arrives. Fail open on a failed download.
 ;(() => {
@@ -41,7 +41,7 @@
   window.addEventListener('pagehide', release, {once:true})
 })()
 </script>
-<script defer src="site.js?v=bce6f4abac"></script>
+<script defer src="site.js?v=53963c902c"></script>
 </head>
 <body>
 <div class="edition" lang="en" id="top">
@@ -54,7 +54,7 @@
 <main id="main">
 <section class="hero wrap">
   <div class="pitch"><h1>Vlog for videos.<br>Plog for photos.<br><em>Alog</em> for AI chats.</h1>
-  <p>A little secretary for Codex and DeepSeek Harness. <br>No matter how long or detailed your AI chats get, a glance at the sidebar brings the whole project into view. Your blueprint takes shape, one decision at a time.</p>
+  <p>A little secretary for Codex, DeepSeek Harness, and WorkBuddy. <br>No matter how long or detailed your AI chats get, a glance at the sidebar brings the whole project into view. Your blueprint takes shape, one decision at a time.</p>
   <div class="options"><a class="button dark" href="#install"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Get Alog for Mac</a><a class="button outline" href="#demo"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 4.8 19 12 7 19.2z" fill="currentColor"/></svg> See it in action</a></div>
   </div>
   <img class="art" src="media/typewriter.svg" width="650" height="540" alt="" fetchpriority="high">
@@ -149,23 +149,81 @@
  </div>
  <div class="example" id="example-1" aria-labelledby="tab-1">
   <figure class="walk"><img loading="lazy" width="1140" height="624" alt="Codex Desktop menu for @alog" src="media/alog-en.gif"></figure>
-  <div class="guide">Just this conversation? Type <code>@alog</code> in a new Codex Desktop chat. Select a model and press <kbd>Tab</kbd> to choose a reasoning level. Send the selection on its own to authorize Alog to track this chat from now on. Open the sidebar with <code>@alog show</code>.</div>
+  <div class="guide">Just this conversation? Type <code>@alog</code> in a new Codex Desktop chat. Select a model and press <kbd>Tab</kbd> to choose a reasoning level. Send the selection on its own to authorize Alog to track this chat <span class="command-tail">from now on. <button class="command-more" type="button" hidden aria-haspopup="dialog" aria-controls="chat-commands">Learn more<svg width="12" height="14" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path stroke-linejoin="round" d="M2.5 2.5 18 11.6l-6.2 1.1 4 7-3.3 1.9-4-7L4.4 19Z"/></svg></button></span>
+    <section class="command-sheet">
+      <h3 id="chat-commands-title">Chat commands</h3>
+      <button class="command-close" type="button" hidden aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+      <dl class="commands">
+        <dt><code>@alog show</code></dt><dd>Open this chat’s blueprint in the sidebar.</dd>
+        <dt><code>@alog catchup</code></dt><dd>Fill in earlier turns, starting with the first. This uses model credits.</dd>
+        <dt><code>@alog off</code></dt><dd>Pause tracking and keep existing records.</dd>
+        <dt><code>@alog clear</code></dt><dd>Clear Alog’s records and pause tracking for this chat only.</dd>
+      </dl>
+    </section>
+  </div>
   <p class="note">Codex Desktop walkthrough. Models and menu order may vary. <a href="media/alog-en.gif" target="_blank" rel="noopener">Full size <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p></div>
  <div class="example" id="example-2" aria-labelledby="tab-2">
   <figure class="walk"><img loading="lazy" width="1140" height="624" alt="Codex Desktop menu for @alogproj" src="media/alogproj-en.gif"></figure>
-  <div class="guide">Working across several chats? In Codex Desktop, type <code>@alogproj</code>. Select a model and press <kbd>Tab</kbd> to choose a reasoning level. Send the selection on its own to authorize project tracking. From then on, Alog tracks eligible main chats in that folder, both existing and new, except those you pause individually. Send <code>@alogproj sum</code> separately to bring the tracked discussions together, then <code>@alogproj show</code> to see the project overview.</div>
+  <div class="guide">Working across several chats? In Codex Desktop, type <code>@alogproj</code>. Select a model and press <kbd>Tab</kbd> to choose a reasoning level. Send the selection on its own to authorize project tracking. From then on, Alog tracks eligible main chats in that folder, both existing and new, except those you pause <span class="command-tail">individually. <button class="command-more" type="button" hidden aria-haspopup="dialog" aria-controls="project-commands">Learn more<svg width="12" height="14" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path stroke-linejoin="round" d="M2.5 2.5 18 11.6l-6.2 1.1 4 7-3.3 1.9-4-7L4.4 19Z"/></svg></button></span>
+    <section class="command-sheet">
+      <h3 id="project-commands-title">Project commands</h3>
+      <button class="command-close" type="button" hidden aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+      <dl class="commands">
+        <dt><code>@alogproj show</code></dt><dd>View the last saved project blueprint.</dd>
+        <dt><code>@alogproj catchup</code></dt><dd>Import and summarize eligible past chats in this folder. This uses model credits.</dd>
+        <dt><code>@alogproj off</code></dt><dd>Pause project tracking and keep existing records.</dd>
+        <dt><code>@alogproj clear</code></dt><dd>Clear Alog’s records for this project and all its chats, and pause project tracking.</dd>
+      </dl>
+    </section>
+  </div>
   <p class="note">Codex Desktop walkthrough. Models and menu order may vary. <a href="media/alogproj-en.gif" target="_blank" rel="noopener">Full size <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p></div>
 </div>
 </section>
 <aside class="motto"><div class="wrap"><p>Let the conversation wander.<br><em>Keep the whole project in sight.</em></p><span>——Alog</span></div></aside>
 <section class="install wrap" id="install">
-  <div class="section-title"><h2>Get Alog for Mac</h2><span>macOS preview</span></div>
-  <div class="downloads"><article><h3>Codex Desktop</h3><span class="version">v1.1.32-preview.2</span><p>Extract the ZIP and follow the installation guide. In <strong>Settings → Hooks</strong>, review Alog’s five hooks and select <strong>Trust</strong>. Then type <code>@alog</code> in a new chat.</p><p class="req">Sign in to Codex Desktop. Requires Python 3.11+ and the Codex CLI with plugin support.</p>
-  <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog/releases/download/v1.1.32-preview.2/Alog-1.1.32.zip" aria-label="Codex Desktop · Download ZIP"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Download ZIP</a>
-  <a href="https://github.com/OUMPi/Alog/blob/main/Codex.md">Install guide <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></article><article><h3>DeepSeek Harness</h3><span class="version">v1.1.35-preview.1</span><p>Install the package in dsh Desktop and restart the app. In a local main chat, type <code>/alog</code> and choose a model and reasoning level. Once you confirm, Alog imports eligible earlier turns from this chat, starts tracking, and opens the sidebar. Use <code>/alogview</code> to reopen the sidebar. <code>@alogproj</code> sets project defaults without starting tracking. For a project handoff, authorize each chat separately to include its imported records.</p><p class="req">dsh Desktop 0.4.0-rc.2, Python 3.12 and Node.js with Zstandard. Completed single-step text turns in local v4 main chats only.</p>
-  <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog/releases/download/dsh-v1.1.35-preview.1/dsh-alog-1.1.35.tgz" aria-label="DeepSeek Harness · Download TGZ"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Download TGZ</a>
-  <a href="https://github.com/OUMPi/Alog/blob/main/dsh.md">Install guide <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></article></div>
-  <p class="fine">Tracking is off by default. Once you confirm, the selected model receives redacted conversation excerpts for analysis. Usage may consume credits or incur charges.</p>
+  <div class="section-title"><h2>Install Alog for Mac</h2></div>
+  <div class="downloads">
+    <article class="agent-install">
+      <h3><small>Option 1</small>Ask an agent to install</h3>
+      <p>Copy this prompt into your chat. Your agent will install Alog for you.</p>
+      <p class="req">Currently supports Codex, <span class="keep">DeepSeek Harness</span>, and WorkBuddy.</p>
+      <div class="prompt-block">
+        <pre><code class="setup-prompt">Identify the app I’m using and install the matching version of Alog from <span>https://github.com/<wbr>OUMPi/Alog</span> following its guide.</code></pre>
+        <div class="options"><button type="button" hidden class="button dark copy-install" data-success="Copied" data-manual="Selected. Copy manually"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy prompt</span></button></div>
+      </div>
+    </article>
+    <article class="manual-install">
+      <h3><small>Option 2</small>Download and install</h3>
+      <div class="platform-switch" hidden role="group" aria-label="Choose an app for manual installation"></div>
+      <section class="setup-panel" id="setup-codex" data-platform="Codex" aria-label="Codex Desktop">
+        <ol>
+          <li>Download and unzip the Codex package. In Terminal, run the commands in the repository’s Codex guide.</li>
+          <li>In <span class="keep">Settings → Hooks</span>, review Alog’s five hooks. Confirm their source and click <strong>Trust</strong> for each one.</li>
+          <li>Type <code>@alog</code> in a new chat.</li>
+        </ol>
+        <p class="req">Supported baseline: <span class="keep">Python 3.11</span>. Sign in to <span class="keep">Codex Desktop</span> and use a version of <span class="keep">Codex CLI</span> that supports plugins.</p>
+        <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog">View on GitHub <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      </section>
+      <section class="setup-panel" id="setup-dsh" data-platform="DeepSeek Harness" aria-label="DeepSeek Harness">
+        <ol>
+          <li>Install the TGZ with the dsh plugin installer. If it’s unavailable, follow the CLI instructions in the repository.</li>
+          <li>Keep the TGZ file. Quit dsh with <span class="keep">⌘Q</span>, then reopen it.</li>
+          <li>Type <code>/alog</code> in a local main chat. Choose a model and reasoning level, then review the scope and cost before starting.</li>
+        </ol>
+        <p class="req">Supported baseline: <span class="keep">dsh Desktop 0.4.0-rc.2</span> and <span class="keep">Python 3.12</span>. Use <span class="keep">Node.js</span> with Zstandard support.</p>
+        <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog">View on GitHub <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      </section>
+      <section class="setup-panel" id="setup-workbuddy" data-platform="WorkBuddy" aria-label="WorkBuddy">
+        <ol>
+          <li>Download the WorkBuddy connector from the repository. Quit WorkBuddy and follow the included install guide.</li>
+          <li>Reopen WorkBuddy. Select <strong>Experts · Skills · Connectors</strong> in the left sidebar.</li>
+          <li>Click <strong>Connectors</strong>, then <strong>Custom Connectors</strong>. Find Alog, confirm its source, click <strong>Trust</strong> and enable it.</li>
+        </ol>
+        <p class="req">Supported baseline: <span class="keep">WorkBuddy 5.13.2</span> and <span class="keep">Python 3.10</span>. Check that <strong>Custom Connectors</strong> is available on your Mac.</p>
+        <div class="options"><a class="button dark" href="https://github.com/OUMPi/Alog">View on GitHub <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      </section>
+    </article>
+  </div>
   <p class="fine">Non-commercial use is free under the <a href="https://github.com/OUMPi/Alog/blob/main/LICENSE.md">Alog License</a>. Commercial use requires written permission. Use by Anthropic or integration with Claude is prohibited.</p>
 </section>
 </main>
